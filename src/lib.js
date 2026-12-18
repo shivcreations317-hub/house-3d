@@ -418,5 +418,170 @@ export function createTextures() {
     }
   });
 
+  /* outdoor timber decking (tile = 1.6m x 1.6m) */
+  T.deck = canvasTex(1024, 1024, (g, w, h) => {
+    const rr = rng(141);
+    const rows = 9, rh = h / rows;
+    const bases = ['#8a6a4b', '#93724f', '#84654a', '#977653', '#8d6c4d', '#90704f'];
+    for (let r = 0; r < rows; r++) {
+      g.fillStyle = bases[r % bases.length]; g.fillRect(0, r * rh, w, rh);
+      for (let i = 0; i < 46; i++) {
+        const y = r * rh + 6 + rr() * (rh - 12);
+        g.strokeStyle = rr() < 0.5 ? 'rgba(55,35,20,0.16)' : 'rgba(240,210,170,0.10)';
+        g.lineWidth = 0.7 + rr() * 1.8;
+        g.beginPath(); const x0 = rr() * w, len = 140 + rr() * 520;
+        g.moveTo(x0, y); g.bezierCurveTo(x0 + len * 0.33, y + (rr() - 0.5) * 5, x0 + len * 0.66, y + (rr() - 0.5) * 5, x0 + len, y + (rr() - 0.5) * 3); g.stroke();
+      }
+      // gap between boards
+      g.fillStyle = 'rgba(22,16,12,0.82)'; g.fillRect(0, r * rh - 3, w, 6);
+      g.fillStyle = 'rgba(255,236,205,0.10)'; g.fillRect(0, r * rh + 3, w, 3);
+      // butt joints
+      const jx = ((r * 389 + 170) % w);
+      g.fillStyle = 'rgba(22,16,12,0.7)'; g.fillRect(jx, r * rh, 5, rh);
+    }
+  });
+
+  /* Virat Kohli fan poster (procedural flat-vector illustration, 768x1024) */
+  T.posterKohli = canvasTex(768, 1024, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#040b1b'); bg.addColorStop(0.45, '#0b2454'); bg.addColorStop(0.82, '#08193a'); bg.addColorStop(1, '#03070f');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const rg = g.createRadialGradient(w / 2, 520, 20, w / 2, 520, 440);
+    rg.addColorStop(0, 'rgba(70,145,255,0.72)'); rg.addColorStop(0.5, 'rgba(22,70,170,0.28)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    // rays
+    g.save(); g.translate(w / 2, 470); g.globalAlpha = 0.1;
+    for (let i = 0; i < 32; i++) {
+      g.rotate((Math.PI * 2) / 32); g.fillStyle = i % 2 ? '#9cc9ff' : '#ffcf70';
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(1000, -30); g.lineTo(1000, 30); g.closePath(); g.fill();
+    }
+    g.restore();
+    // halftone dot corners
+    g.fillStyle = 'rgba(255,205,110,0.22)';
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(40 + i * 22 - j * 11, 960 - j * 20, 3 + j * 0.8, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(120,190,255,0.2)';
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(728 - i * 22 + j * 11, 960 - j * 20, 3 + j * 0.8, 0, Math.PI * 2); g.fill(); }
+    // giant 18
+    g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'italic 900 570px "Arial Black", Impact, Arial, sans-serif';
+    const ng = g.createLinearGradient(0, 430, 0, 930);
+    ng.addColorStop(0, '#ffe7a0'); ng.addColorStop(0.45, '#ffb43c'); ng.addColorStop(1, '#e35a1c');
+    g.fillStyle = ng; g.globalAlpha = 0.96; g.fillText('18', w / 2 + 8, 705);
+    g.globalAlpha = 0.35; g.lineWidth = 5; g.strokeStyle = '#fff3d0'; g.strokeText('18', w / 2 + 8, 705);
+    g.restore();
+
+    // ===== flat-vector batsman =====
+    const cx = 384, skin = '#c58a5e', skinD = '#a96f47';
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(cx, 898, 150, 22, 0, 0, Math.PI * 2); g.fill();
+    // legs / trousers
+    const legG = g.createLinearGradient(0, 740, 0, 900); legG.addColorStop(0, '#173a86'); legG.addColorStop(1, '#0a1d48');
+    g.fillStyle = legG;
+    g.beginPath(); g.moveTo(342, 730); g.lineTo(381, 730); g.lineTo(376, 898); g.lineTo(336, 898); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(387, 730); g.lineTo(426, 730); g.lineTo(432, 898); g.lineTo(392, 898); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(344, 748); g.lineTo(340, 892); g.stroke();
+    g.beginPath(); g.moveTo(424, 748); g.lineTo(428, 892); g.stroke();
+    g.fillStyle = 'rgba(235,242,255,0.16)'; g.fillRect(344, 800, 30, 90); g.fillRect(394, 800, 30, 90);
+    // torso jersey
+    const jg = g.createLinearGradient(0, 450, 0, 760);
+    jg.addColorStop(0, '#3a7bff'); jg.addColorStop(0.55, '#1d55d6'); jg.addColorStop(1, '#0f2f7a');
+    g.fillStyle = jg;
+    g.beginPath();
+    g.moveTo(316, 474); g.quadraticCurveTo(384, 436, 452, 474);
+    g.lineTo(462, 520); g.quadraticCurveTo(432, 540, 428, 560);
+    g.lineTo(436, 742); g.lineTo(332, 742); g.lineTo(340, 560);
+    g.quadraticCurveTo(336, 540, 306, 520); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.beginPath(); g.moveTo(316, 474); g.lineTo(306, 520); g.lineTo(340, 560); g.lineTo(348, 520); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(452, 474); g.lineTo(462, 520); g.lineTo(428, 560); g.lineTo(420, 520); g.closePath(); g.fill();
+    // collar
+    g.fillStyle = '#f4f7ff';
+    g.beginPath(); g.moveTo(362, 452); g.lineTo(384, 486); g.lineTo(406, 452); g.lineTo(396, 446); g.lineTo(384, 468); g.lineTo(372, 446); g.closePath(); g.fill();
+    // chest text + number
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 34px Arial, sans-serif'; g.fillText('INDIA', cx, 560);
+    g.font = '900 58px "Arial Black", Arial, sans-serif'; g.fillStyle = '#ffd15c'; g.fillText('18', cx, 632);
+    g.font = '700 17px Arial, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillText('KOHLI', cx, 674);
+
+    // right arm raised (viewer right)
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = '#2a66ee'; g.lineWidth = 46; g.beginPath(); g.moveTo(446, 492); g.lineTo(502, 556); g.stroke();
+    g.strokeStyle = skin; g.lineWidth = 34; g.beginPath(); g.moveTo(502, 556); g.lineTo(474, 428); g.stroke();
+    g.strokeStyle = '#f4f7ff'; g.lineWidth = 10; g.beginPath(); g.moveTo(494, 448); g.lineTo(487, 425); g.stroke();
+    g.fillStyle = skin; g.beginPath(); g.arc(470, 410, 25, 0, Math.PI * 2); g.fill();
+    g.fillStyle = skinD; g.beginPath(); g.arc(462, 404, 8, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#123a9e'; g.lineWidth = 6; g.beginPath(); g.moveTo(474, 506); g.lineTo(492, 486); g.stroke();
+
+    // left arm + bat (viewer left)
+    g.strokeStyle = '#2a66ee'; g.lineWidth = 46; g.beginPath(); g.moveTo(324, 494); g.lineTo(288, 598); g.stroke();
+    g.strokeStyle = skin; g.lineWidth = 34; g.beginPath(); g.moveTo(288, 598); g.lineTo(312, 690); g.stroke();
+    g.strokeStyle = '#f4f7ff'; g.lineWidth = 10; g.beginPath(); g.moveTo(297, 672); g.lineTo(306, 700); g.stroke();
+    g.save(); g.translate(314, 700); g.rotate(0.2);
+    g.fillStyle = '#20242c'; g.fillRect(-8, -26, 16, 82);
+    for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#3a4150' : '#12151b'; g.fillRect(-8, -20 + i * 15, 16, 7); }
+    const bgr = g.createLinearGradient(-32, 0, 32, 0);
+    bgr.addColorStop(0, '#c69152'); bgr.addColorStop(0.45, '#efc384'); bgr.addColorStop(1, '#b47d3f');
+    g.fillStyle = bgr;
+    g.beginPath(); g.moveTo(-26, 56); g.lineTo(26, 56); g.lineTo(31, 236); g.quadraticCurveTo(30, 256, 8, 256); g.lineTo(-8, 256); g.quadraticCurveTo(-30, 256, -31, 236); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(90,55,25,0.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 66); g.lineTo(0, 248); g.stroke();
+    g.save(); g.translate(15, 156); g.rotate(-Math.PI / 2); g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = '900 30px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('18', 0, 0); g.restore();
+    g.restore();
+    g.fillStyle = skin; g.beginPath(); g.arc(311, 694, 22, 0, Math.PI * 2); g.fill();
+
+    // neck + head
+    g.fillStyle = skinD; g.beginPath(); g.moveTo(366, 428); g.lineTo(402, 428); g.lineTo(398, 466); g.lineTo(370, 466); g.closePath(); g.fill();
+    g.fillStyle = skin; g.beginPath(); g.ellipse(cx, 392, 35, 42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#221913';
+    g.beginPath(); g.moveTo(350, 400); g.quadraticCurveTo(356, 440, 384, 442); g.quadraticCurveTo(412, 440, 418, 400); g.quadraticCurveTo(410, 424, 384, 428); g.quadraticCurveTo(358, 424, 350, 400); g.closePath(); g.fill();
+    g.beginPath(); g.ellipse(384, 408, 15, 5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#1b1410'; g.beginPath(); g.ellipse(370, 388, 5, 3, 0.1, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(398, 388, 5, 3, -0.1, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#1b1410'; g.lineWidth = 4; g.beginPath(); g.moveTo(360, 380); g.lineTo(378, 378); g.moveTo(390, 378); g.lineTo(408, 380); g.stroke();
+    g.strokeStyle = 'rgba(120,70,40,0.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(384, 388); g.lineTo(382, 400); g.stroke();
+    // helmet
+    const hg = g.createLinearGradient(0, 320, 0, 390); hg.addColorStop(0, '#2f6bf2'); hg.addColorStop(1, '#102c72');
+    g.fillStyle = hg;
+    g.beginPath(); g.arc(cx, 378, 50, Math.PI * 1.03, Math.PI * 1.97); g.quadraticCurveTo(cx + 22, 356, cx, 356); g.quadraticCurveTo(cx - 22, 356, cx - 49, 372); g.closePath(); g.fill();
+    g.fillStyle = '#102c72'; g.beginPath(); g.roundRect(332, 362, 17, 46, 6); g.fill(); g.beginPath(); g.roundRect(419, 362, 17, 46, 6); g.fill();
+    g.fillStyle = '#1d47b4'; g.beginPath(); g.ellipse(cx, 356, 58, 10, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(215,228,245,0.9)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(cx, 392, 43, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(cx, 384, 39, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+    g.beginPath(); g.moveTo(350, 394); g.lineTo(418, 394); g.stroke();
+    g.fillStyle = '#ffd15c'; g.beginPath(); g.moveTo(cx, 334); g.lineTo(cx + 12, 348); g.lineTo(cx - 12, 348); g.closePath(); g.fill();
+
+    // ===== header =====
+    g.fillStyle = '#ffce5a';
+    g.beginPath(); g.moveTo(348, 92); g.lineTo(336, 58); g.lineTo(364, 74); g.lineTo(384, 44); g.lineTo(404, 74); g.lineTo(432, 58); g.lineTo(420, 92); g.closePath(); g.fill();
+    g.fillStyle = '#ffe9a8'; for (const [x, y] of [[336, 52], [384, 38], [432, 52]]) { g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#ffce5a'; g.fillRect(346, 94, 76, 8);
+    g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'italic 900 84px "Arial Black", Impact, Arial, sans-serif';
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 14; g.shadowOffsetY = 4;
+    const tg2 = g.createLinearGradient(0, 120, 0, 190);
+    tg2.addColorStop(0, '#fff0c0'); tg2.addColorStop(0.5, '#ffc64a'); tg2.addColorStop(1, '#f58a2a');
+    g.fillStyle = tg2; g.fillText('KING KOHLI', cx, 160);
+    g.restore();
+    g.fillStyle = 'rgba(255,255,255,0.88)'; g.textAlign = 'center'; g.font = '700 25px Arial, sans-serif';
+    g.fillText('C H A S E   M A S T E R   •   N O .   1 8', cx, 216);
+    g.fillStyle = 'rgba(255,210,100,0.9)';
+    for (const [x, y, s] of [[150, 250, 9], [618, 250, 9], [118, 330, 6], [650, 330, 6]]) {
+      g.beginPath();
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.lineTo(x + Math.cos(a) * (i % 2 ? s : s * 2.6), y + Math.sin(a) * (i % 2 ? s : s * 2.6)); }
+      g.closePath(); g.fill();
+    }
+    // bottom band
+    const bband = g.createLinearGradient(0, 892, 0, 1024);
+    bband.addColorStop(0, 'rgba(3,8,18,0)'); bband.addColorStop(0.22, '#030812'); bband.addColorStop(1, '#02060d');
+    g.fillStyle = bband; g.fillRect(0, 892, w, 132);
+    g.fillStyle = '#ffc64a'; g.fillRect(24, 918, w - 48, 3);
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = '900 88px "Arial Black", Impact, Arial, sans-serif';
+    g.fillText('VIRAT KOHLI', cx, 972);
+    g.fillStyle = '#ffc64a'; g.font = '700 24px Arial, sans-serif';
+    g.fillText('R U N   M A C H I N E   •   G O A T', cx, 1016);
+    // borders
+    g.strokeStyle = 'rgba(255,205,110,0.75)'; g.lineWidth = 4; g.strokeRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = 'rgba(120,190,255,0.35)'; g.lineWidth = 2; g.strokeRect(24, 24, w - 48, h - 48);
+  });
+
   return T;
 }

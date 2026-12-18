@@ -8,6 +8,7 @@ import { addCurtains } from './shell.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function buildInteriors(parent, M, T, lamps) {
+  const UY = 3.16, UTOP = 6.16;
   /* ---------------- light helper ---------------- */
   function addLight(x, y, z, intensity, color = 0xffe6c4, dist = 9) {
     const l = new THREE.PointLight(color, intensity, dist, 2);
@@ -208,9 +209,9 @@ export function buildInteriors(parent, M, T, lamps) {
     return g;
   }
 
-  function addFlush(x, z) {
-    cylMesh(0.17, 0.19, 0.05, M.flushWhite, x, 2.955, z, { parent, radial: 28, cast: false });
-    torusMesh(0.185, 0.012, M.brass, x, 2.935, z, { parent, rx: Math.PI / 2, cast: false });
+  function addFlush(x, z, y = 3.0) {
+    cylMesh(0.17, 0.19, 0.05, M.flushWhite, x, y - 0.045, z, { parent, radial: 28, cast: false });
+    torusMesh(0.185, 0.012, M.brass, x, y - 0.065, z, { parent, rx: Math.PI / 2, cast: false });
   }
 
   function makeTableLamp(scale = 1) {
@@ -465,48 +466,12 @@ export function buildInteriors(parent, M, T, lamps) {
     parent.add(place(g, 0.5, 2.6, Math.PI / 2));
   }
 
-  // bookshelf nook
-  {
-    const g = new THREE.Group();
-    boxMesh(0.04, 2.28, 0.34, M.walnut, 5.16, 1.18, 0.3, { parent: g });
-    boxMesh(0.04, 2.28, 0.34, M.walnut, 7.44, 1.18, 0.3, { parent: g });
-    boxMesh(2.32, 0.035, 0.36, M.darkWood, 6.3, 2.325, 0.3, { parent: g });
-    const ys = [0.05, 0.49, 0.93, 1.37, 1.81, 2.26];
-    for (const y of ys) boxMesh(2.24, 0.035, 0.32, M.walnut, 6.3, y, 0.3, { parent: g });
-    boxMesh(2.24, 2.24, 0.02, M.darkWood, 6.3, 1.18, 0.135, { parent: g });
-    const tops = ys.map(y => y + 0.0175);
-    // row 0
-    addBooks(g, { x0: 5.23, x1: 6.55, y: tops[0], z: 0.29, depth: 0.2, seed: 31, maxH: 0.3 });
-    addBooks(g, { x0: 6.68, x1: 7.37, y: tops[0], z: 0.29, depth: 0.2, seed: 32, maxH: 0.29 });
-    // row 1
-    addBooks(g, { x0: 5.23, x1: 6.05, y: tops[1], z: 0.29, depth: 0.2, seed: 33, maxH: 0.28 });
-    addFlatBooks(g, 6.42, tops[1], 0.3, { n: 3, seed: 34, ry: 0.1 });
-    const v2 = makeVase({ r: 0.06, h: 0.19, mat: M.sageCeramic }); v2.position.set(7.08, tops[1], 0.3); g.add(v2);
-    // row 2
-    {
-      const pl = makePlant({ h: 0.34, potR: 0.065, potMat: M.potWhite, leafLen: 0.14, leafW: 0.06, count: 7, seed: 35, maxR: 0.15 });
-      pl.position.set(6.3, tops[2], 0.3); g.add(pl);
-    }
-    // row 3
-    addBooks(g, { x0: 5.23, x1: 6.25, y: tops[3], z: 0.29, depth: 0.2, seed: 37, maxH: 0.27 });
-    // frame
-    {
-      const fr = new THREE.Group();
-      boxMesh(0.3, 0.38, 0.025, M.blackMetal, 0, 0, 0, { parent: fr, cast: false });
-      planeMesh(0.25, 0.33, M.S(0xffffff, 0.9, 0, { map: T.makeArt(55, ['#b4613f', '#2f5a5e', '#c8a15f', '#efe9df'], '#e7dcc8') }), 0, 0, 0.014, { parent: fr, cast: false });
-      fr.position.set(6.72, tops[3] + 0.2, 0.29); fr.rotation.set(-0.12, -0.25, 0); g.add(fr);
-    }
-    // row 4
-    addBooks(g, { x0: 6.14, x1: 7.36, y: tops[4], z: 0.29, depth: 0.2, seed: 38, maxH: 0.29 });
-    addFlatBooks(g, 5.55, tops[4], 0.3, { n: 2, seed: 39 });
-    boxMesh(0.22, 0.2, 0.2, M.fabSage, 5.75, tops[4] + 0.1, 0.3, { parent: g }); // storage box
-    parent.add(g);
-  }
+  // (north wall of the first floor is fitted with white shelf racks + a gaming/PC corner in pc.js)
 
-  // reading chair + side table
-  parent.add(place(makeArmchair({ fabric: M.cream, accent: M.mustard, woodLegs: true }), 6.15, 1.42, -0.38));
+  // reading chair + side table (first floor reading corner, south-west by the floor lamp)
+  parent.add(place(makeArmchair({ fabric: M.cream, accent: M.mustard, woodLegs: true }), 0.92, 4.58, 1.95, UY));
   {
-    const g = new THREE.Group(); place(g, 7.08, 1.22); parent.add(g);
+    const g = new THREE.Group(); place(g, 1.82, 4.95, 0, UY); parent.add(g);
     cylMesh(0.2, 0.2, 0.026, M.walnut, 0, 0.5, 0, { parent: g, radial: 26 });
     cylMesh(0.016, 0.016, 0.48, M.blackMetal, 0, 0.25, 0, { parent: g, radial: 10 });
     cylMesh(0.13, 0.14, 0.02, M.blackMetal, 0, 0.01, 0, { parent: g, radial: 22 });
@@ -520,7 +485,8 @@ export function buildInteriors(parent, M, T, lamps) {
   parent.add(place(makePlant({ h: 1.95, potR: 0.19, potMat: M.potClay, leafLen: 0.42, leafW: 0.2, count: 13, seed: 2, maxR: 0.42 }), 0.56, 10.34));
   parent.add(place(makePlant({ h: 1.8, potR: 0.18, potMat: M.potWhite, leafLen: 0.4, leafW: 0.19, count: 12, seed: 4, leafMats: [M.leaf1, M.leafOlive], maxR: 0.44 }), 0.58, 0.62));
   parent.add(place(makePlant({ h: 1.3, potR: 0.16, potMat: M.potDark, leafLen: 0.32, leafW: 0.15, count: 10, seed: 6, maxR: 0.38 }), 7.5, 5.55));
-  parent.add(place(makePlant({ h: 1.25, potR: 0.15, potMat: M.potCreamb, leafLen: 0.3, leafW: 0.14, count: 10, seed: 8, leafMats: [M.leaf2, M.leafOlive], maxR: 0.34 }), 7.54, 0.98));
+  // plant tucked under the high end of the staircase
+  parent.add(place(makePlant({ h: 1.42, potR: 0.17, potMat: M.potCreamb, leafLen: 0.34, leafW: 0.16, count: 11, seed: 14, maxR: 0.36 }), 4.15, 0.62));
 
   // foyer: round jute rug, console + mirror
   mesh(new THREE.CircleGeometry(0.62, 48), M.rugJute, 3.5, 0.013, 9.95, { rx: -Math.PI / 2, cast: false, parent });
@@ -877,6 +843,143 @@ export function buildInteriors(parent, M, T, lamps) {
   boxMesh(0.03, 0.42, 0.22, M.linenWhite, 13.725, 1.1, 7.78, { parent, cast: false });
   addFlush(14.77, 8.5);
   addLight(14.77, 2.34, 8.5, 3.2, 0xfff0dc, 5.5);
+
+  /* ============================================================
+     FIRST FLOOR — GUEST LOUNGE + BALCONY
+     ============================================================ */
+  // lounge rug
+  planeMesh(2.7, 3.1, M.rugMaster, 1.9, UY + 0.012, 3.65, { rx: -Math.PI / 2, cast: false, parent });
+
+  // media console (west wall) + wall-mounted TV
+  {
+    const g = new THREE.Group(); place(g, 0.36, 3.65, Math.PI / 2, UY); parent.add(g);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) boxMesh(0.035, 0.12, 0.035, M.blackMetal, sx * 0.86, 0.06, sz * 0.16, { parent: g });
+    rboxMesh(1.84, 0.34, 0.4, 0.02, M.walnut, 0, 0.29, 0, { parent: g });
+    boxMesh(1.86, 0.03, 0.42, M.darkWood, 0, 0.475, 0, { parent: g });
+    for (const s of [-1, 1]) {
+      rboxMesh(0.86, 0.26, 0.016, 0.008, M.walnutDark, s * 0.445, 0.29, 0.204, { parent: g });
+      boxMesh(0.012, 0.26, 0.02, M.blackMetal, s * 0.02, 0.29, 0.204, { parent: g, cast: false });
+      boxMesh(0.14, 0.014, 0.022, M.brass, s * 0.36, 0.36, 0.218, { parent: g, cast: false });
+    }
+    addFlatBooks(g, -0.55, 0.49, 0.0, { n: 3, seed: 67 });
+    const v = makeVase({ r: 0.07, h: 0.24, mat: M.terracotta }); v.position.set(0.55, 0.49, 0.0); g.add(v);
+    const br = makeBranches({ n: 4, len: 0.34, spread: 0.16, leafLen: 0.1, leafW: 0.05, seed: 68, leafMats: [M.leafOlive], flowerMat: M.flowerWhite }); br.position.set(0.55, 0.72, 0); g.add(br);
+    const pl = makePlant({ h: 0.42, potR: 0.07, potMat: M.potWhite, leafLen: 0.16, leafW: 0.075, count: 8, seed: 66, maxR: 0.18 }); pl.position.set(-0.12, 0.49, 0.02); g.add(pl);
+  }
+  boxMesh(0.05, 0.82, 1.42, M.blackMetal, 0.155, UY + 1.55, 3.65, { parent });
+  planeMesh(1.36, 0.76, M.screen, 0.183, UY + 1.55, 3.65, { ry: Math.PI / 2, cast: false, parent });
+  boxMesh(0.09, 0.045, 0.5, M.blackMetal, 0.3, UY + 1.08, 3.65, { parent });
+
+  // lounge sofa facing TV, coffee table, armchair by the glazing
+  parent.add(place(makeSofa({ w: 1.96, d: 0.92, fabric: M.fabSage, accentA: M.rust, accentB: M.cream }), 2.72, 3.65, -Math.PI / 2, UY));
+  {
+    const g = new THREE.Group(); place(g, 1.74, 3.65, Math.PI / 2, UY); parent.add(g);
+    rboxMesh(0.95, 0.04, 0.52, 0.02, M.oak, 0, 0.42, 0, { parent: g });
+    rboxMesh(0.8, 0.025, 0.42, 0.012, M.walnut, 0, 0.15, 0, { parent: g });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) boxMesh(0.03, 0.4, 0.03, M.blackMetal, sx * 0.43, 0.2, sz * 0.21, { parent: g });
+    addFlatBooks(g, -0.2, 0.44, 0.02, { n: 2, seed: 69 });
+    latheMesh([[0.001, 0], [0.06, 0], [0.12, 0.04], [0.125, 0.06], [0.11, 0.06], [0.05, 0.02], [0.001, 0.02]], M.ceramicCream, 24, { x: 0.18, y: 0.44, z: 0, parent: g });
+    cylMesh(0.035, 0.035, 0.07, M.sageCeramic, 0.32, 0.475, -0.06, { parent: g, radial: 16 });
+  }
+  parent.add(place(makeArmchair({ fabric: M.cream, accent: M.rust, woodLegs: true }), 4.76, 4.96, -2.35, UY));
+  {
+    const fl = addFloorLamp(0.58, 5.52); place(fl, 0.58, 5.52, 0, UY);
+    parent.add(place(makePlant({ h: 1.68, potR: 0.18, potMat: M.potCreamb, leafLen: 0.36, leafW: 0.17, count: 12, seed: 71, maxR: 0.4 }), 5.82, 5.74, 0, UY));
+  }
+
+  // bedroom zone (east wall)
+  planeMesh(2.3, 1.9, M.rugBed2, 6.5, UY + 0.008, 4.65, { rx: -Math.PI / 2, cast: false, parent });
+  parent.add(place(makeWardrobe({ w: 1.7, h: 2.3, d: 0.6, doors: 3, mat: M.oak }), 7.57, 2.46, -Math.PI / 2, UY));
+  parent.add(place(makeBed({ w: 1.5, len: 2.0, headMat: M.mustard, frameMat: M.woolGrey, duvetMat: M.duvetSage, throwMat: M.mustard, pillowA: M.rust, pillowB: M.cream }), 7.86, 4.65, -Math.PI / 2, UY));
+  {
+    const ns = makeNightstand({ mat: M.walnut });
+    const lamp = makeTableLamp(0.78); lamp.position.set(0, 0.51, 0); ns.add(lamp);
+    parent.add(place(ns, 7.6, 3.62, -Math.PI / 2, UY));
+  }
+  // framed Virat Kohli fan poster above the bed
+  {
+    const px = 7.862, py = UY + 1.96, pz = 4.65;
+    boxMesh(0.03, 1.46, 1.12, M.blackMetal, px, py, pz, { parent });
+    boxMesh(0.018, 1.34, 1.0, M.trim, px - 0.012, py, pz, { parent, cast: false });
+    planeMesh(1.02, 1.36, M.poster, px - 0.024, py, pz, { ry: -Math.PI / 2, cast: false, parent });
+  }
+
+  // ceiling fan with light (lounge)
+  {
+    const g = new THREE.Group(); parent.add(g);
+    const fx = 1.95, fz = 3.55;
+    cylMesh(0.012, 0.012, 0.24, M.blackMetal, fx, UTOP - 0.12, fz, { parent: g, radial: 10, cast: false });
+    cylMesh(0.075, 0.1, 0.11, M.blackMetal, fx, UTOP - 0.3, fz, { parent: g, radial: 24 });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.3;
+      rboxMesh(0.98, 0.022, 0.15, 0.012, M.walnut, fx + Math.cos(a) * 0.55, UTOP - 0.34, fz + Math.sin(a) * 0.55, { parent: g, ry: -a });
+    }
+    sphMesh(0.078, M.globeOn, fx, UTOP - 0.4, fz, { parent: g, ws: 18, hs: 12 });
+  }
+  addFlush(5.75, 4.3, UTOP);
+  addFlush(4.2, 1.85, UTOP);
+  addLight(4.4, UY + 2.36, 3.7, 6.4, 0xfff0dc, 11);
+  addLight(0.64, UY + 1.62, 5.52, 2.3, 0xffcf96, 5.5);
+  addLight(7.56, UY + 1.0, 3.62, 1.4, 0xffc17d, 4.2);
+
+  // ---------- balcony furnishing ----------
+  planeMesh(1.9, 1.2, M.rugJute, 1.55, UY + 0.008, 8.02, { rx: -Math.PI / 2, cast: false, parent });
+  // lounge chair facing the street view + side table
+  parent.add(place(makeArmchair({ fabric: M.fabGrey, accent: M.mustard, woodLegs: true }), 1.55, 7.98, 0.12, UY));
+  {
+    const g = new THREE.Group(); place(g, 2.36, 8.2, 0, UY); parent.add(g);
+    cylMesh(0.2, 0.2, 0.028, M.walnut, 0, 0.46, 0, { parent: g, radial: 26 });
+    cylMesh(0.016, 0.016, 0.44, M.blackMetal, 0, 0.23, 0, { parent: g, radial: 10 });
+    cylMesh(0.13, 0.14, 0.02, M.blackMetal, 0, 0.01, 0, { parent: g, radial: 22 });
+    addFlatBooks(g, 0.02, 0.474, 0.0, { n: 2, seed: 73 });
+    const mug = new THREE.Group(); place(mug, -0.08, 0.09, 0.5, 0.475); g.add(mug);
+    cylMesh(0.038, 0.033, 0.09, M.ceramicCream, 0, 0.045, 0, { parent: mug, radial: 18 });
+  }
+  // bistro table + 2 chairs
+  {
+    const g = new THREE.Group(); place(g, 6.2, 8.05, 0, UY); parent.add(g);
+    cylMesh(0.36, 0.36, 0.035, M.oak, 0, 0.72, 0, { parent: g, radial: 28 });
+    cylMesh(0.025, 0.03, 0.7, M.blackMetal, 0, 0.36, 0, { parent: g, radial: 14 });
+    cylMesh(0.2, 0.22, 0.025, M.blackMetal, 0, 0.0125, 0, { parent: g, radial: 26 });
+    cylMesh(0.035, 0.03, 0.07, M.ceramicCream, 0.12, 0.775, 0.08, { parent: g, radial: 16 });
+    const pl = makePlant({ h: 0.3, potR: 0.055, potMat: M.potClay, leafLen: 0.13, leafW: 0.06, count: 7, seed: 75, maxR: 0.15 }); pl.position.set(-0.12, 0.74, -0.04); g.add(pl);
+  }
+  parent.add(place(makeChair({ fabric: M.fabSage, seatH: 0.45 }), 5.58, 8.06, Math.PI / 2, UY));
+  parent.add(place(makeChair({ fabric: M.fabSage, seatH: 0.45 }), 6.8, 8.06, -Math.PI / 2, UY));
+  // potted plants
+  parent.add(place(makePlant({ h: 1.32, potR: 0.19, potMat: M.potDark, leafLen: 0.38, leafW: 0.17, count: 12, seed: 77, maxR: 0.38 }), 0.5, 8.5, 0, UY));
+  parent.add(place(makePlant({ h: 1.1, potR: 0.18, potMat: M.potWhite, leafLen: 0.34, leafW: 0.15, count: 11, seed: 78, leafMats: [M.leaf2, M.leafOlive], maxR: 0.36 }), 7.68, 8.52, 0, UY));
+  parent.add(place(makePlant({ h: 0.82, potR: 0.14, potMat: M.potCreamb, leafLen: 0.27, leafW: 0.13, count: 10, seed: 79, maxR: 0.3 }), 0.42, 6.78, 0, UY));
+
+  // festoon string lights
+  {
+    const g = new THREE.Group(); parent.add(g);
+    const topY = UY + 2.32;
+    for (const px of [0.12, 7.98]) {
+      cylMesh(0.022, 0.026, 2.32, M.blackMetal, px, UY + 1.16, 8.93, { parent: g, radial: 10, cast: false });
+      sphMesh(0.045, M.brass, px, UY + 2.34, 8.93, { parent: g, ws: 12, hs: 8, cast: false });
+    }
+    const WL = new THREE.Vector3(0.3, UY + 2.22, 6.46), WR = new THREE.Vector3(7.82, UY + 2.22, 6.46);
+    const SL = new THREE.Vector3(0.12, topY, 8.93), SR = new THREE.Vector3(7.98, topY, 8.93);
+    const strands = [[WL, SL, 0.26], [SL, SR, 0.55], [SR, WR, 0.26]];
+    for (const [a, b, sag] of strands) {
+      const pts = [];
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18; const p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(p);
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.008, 5, false), M.wireDark);
+      tube.castShadow = false; tube.receiveShadow = false; g.add(tube);
+      const nb = Math.max(4, Math.round(a.distanceTo(b) / 0.42));
+      for (let i = 0; i <= nb; i++) {
+        const t = (i + 0.5) / (nb + 1);
+        const p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag;
+        cylMesh(0.012, 0.012, 0.03, M.blackMetal, p.x, p.y - 0.02, p.z, { parent: g, radial: 8, cast: false });
+        sphMesh(0.036, M.stringBulb, p.x, p.y - 0.058, p.z, { parent: g, ws: 10, hs: 8, cast: false, recv: false });
+      }
+    }
+  }
+  addLight(4.0, UY + 1.9, 7.9, 2.2, 0xffc98a, 7.5);
 
   /* ============================================================
      EXTERIOR planters

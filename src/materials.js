@@ -101,10 +101,24 @@ export function createMaterials(T) {
   M.concrete = S(0xa5a199, 0.95);
   M.concreteLight = S(0xc3bfb6, 0.93);
   M.paver = S(0xb2aea6, 0.93);
-  M.grass = L(cloneTex(T.grass, 26, 26), 0xffffff, { roughness: 1 });
+  M.grass = L(cloneTex(T.grass, 96, 96), 0xffffff, { roughness: 1 });
   M.roof = S(0xffffff, 0.86, 0, { map: cloneTex(T.roof, 5, 3.5) });
+  M.roofUpper = S(0xffffff, 0.86, 0, { map: cloneTex(T.roof, 3.2, 2.6) });
+  M.deck = L(cloneTex(T.deck, 4.4, 1.35), 0xffffff, { roughness: 0.82 });
+  M.deckSide = S(0x6e543b, 0.8);
   M.soilDark = S(0x40342a, 1);
   M.slatMat = new THREE.MeshStandardMaterial({ map: cloneTex(T.slats, 1, 1), roughness: 0.7 });
+  M.slatMatTall = new THREE.MeshStandardMaterial({ map: cloneTex(T.slats, 1, 2), roughness: 0.7 });
+  M.fasciaDark = S(0x30343a, 0.6, 0.25);
+  M.wireDark = S(0x15161a, 0.5, 0.3);
+  M.glassRail = new THREE.MeshPhysicalMaterial({
+    color: 0xc2e2e8, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2,
+    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.25,
+  });
+  M.stringBulb = S(0xfff0c8, 0.3, 0, { emissive: 0xffc36b, emissiveIntensity: 2.8 });
+  M.streetGlow = S(0xfff3d6, 0.3, 0, { emissive: 0xffd08a, emissiveIntensity: 1.9 });
+  M.brickRed = S(0x9c5a44, 0.92, 0, { map: cloneTex(T.wallTile, 1, 1) });
+  M.poster = new THREE.MeshStandardMaterial({ map: T.posterKohli, roughness: 0.5, metalness: 0, emissive: 0xffffff, emissiveMap: T.posterKohli, emissiveIntensity: 0.1 });
 
   /* books palette */
   M.bookPalette = [
