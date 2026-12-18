@@ -223,7 +223,7 @@ function init() {
   ytWrap.appendChild(ytHost);
   document.body.appendChild(ytWrap);
   let ytPlayer = null, ytReady = false, ytFailed = false, ytMuted = true, ytId = '', ytVisible = false, ytApiLoaded = false, ytNotified = false;
-  const DEFAULT_YT_ID = 'xKVVvEf7GII'; // Virat Kohli 122* highlights (Asia Cup 2022) — plays on the PC monitor when hosted over http(s)
+  const DEFAULT_YT_ID = 'l4ukT5Ie-Go'; // GTA 6 Loading Screen (FULL) – First Look! plays on the PC monitor when hosted over http(s)
   const ytQueue = [];
   let toastEl = null, toastTimer = 0;
   function pcToast(msg, ms = 3600) {
