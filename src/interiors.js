@@ -896,12 +896,33 @@ export function buildInteriors(parent, M, T, lamps) {
     const lamp = makeTableLamp(0.78); lamp.position.set(0, 0.51, 0); ns.add(lamp);
     parent.add(place(ns, 7.6, 3.62, -Math.PI / 2, UY));
   }
-  // framed Virat Kohli fan poster above the bed
+  // gallery wall above the bed — set of 3 small aesthetic frames: Kohli in ODI, Test & IPL
   {
-    const px = 7.862, py = UY + 1.96, pz = 4.65;
-    boxMesh(0.03, 1.46, 1.12, M.blackMetal, px, py, pz, { parent });
-    boxMesh(0.018, 1.34, 1.0, M.trim, px - 0.012, py, pz, { parent, cast: false });
-    planeMesh(1.02, 1.36, M.poster, px - 0.024, py, pz, { ry: -Math.PI / 2, cast: false, parent });
+    const gx = 7.88, gy = UY + 1.76, gz = 4.65, gap = 0.09;
+    const prints = [M.posterODI, M.posterTest, M.posterIPL];
+    const artW = 0.285, artH = 0.38;
+    const matOW = 0.365, matOH = 0.46, matIW = 0.315, matIH = 0.41;
+    const fOW = 0.401, fOH = 0.496, bar = 0.02, fD = 0.036;
+    for (let i = 0; i < 3; i++) {
+      const cz = gz + (i - 1) * (fOW + gap);
+      // warm walnut frame
+      const fx = gx - fD / 2;
+      boxMesh(fD, fOH, bar, M.walnut, fx, gy, cz - (fOW - bar) / 2, { parent });
+      boxMesh(fD, fOH, bar, M.walnut, fx, gy, cz + (fOW - bar) / 2, { parent });
+      boxMesh(fD, bar, fOW - bar * 2, M.walnut, fx, gy + (fOH - bar) / 2, cz, { parent });
+      boxMesh(fD, bar, fOW - bar * 2, M.walnut, fx, gy - (fOH - bar) / 2, cz, { parent });
+      // slim brass inlay line on the frame face
+      const bx = gx - fD - 0.0015;
+      boxMesh(0.003, fOH - 0.024, 0.005, M.brass, bx, gy, cz - (fOW / 2 - 0.011), { parent, cast: false });
+      boxMesh(0.003, fOH - 0.024, 0.005, M.brass, bx, gy, cz + (fOW / 2 - 0.011), { parent, cast: false });
+      boxMesh(0.003, 0.005, fOW - 0.03, M.brass, bx, gy + (fOH / 2 - 0.011), cz, { parent, cast: false });
+      boxMesh(0.003, 0.005, fOW - 0.03, M.brass, bx, gy - (fOH / 2 - 0.011), cz, { parent, cast: false });
+      // double mat — cream outer, white inner
+      boxMesh(0.008, matOH, matOW, M.linenCream, gx - 0.011, gy, cz, { parent, cast: false });
+      boxMesh(0.004, matIH, matIW, M.trim, gx - 0.017, gy, cz, { parent, cast: false });
+      // format print (ODI / TEST / IPL)
+      planeMesh(artW, artH, prints[i], gx - 0.0195, gy, cz, { ry: -Math.PI / 2, cast: false, parent });
+    }
   }
 
   // ceiling fan with light (lounge)

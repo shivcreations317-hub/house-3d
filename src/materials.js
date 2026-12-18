@@ -119,6 +119,10 @@ export function createMaterials(T) {
   M.streetGlow = S(0xfff3d6, 0.3, 0, { emissive: 0xffd08a, emissiveIntensity: 1.9 });
   M.brickRed = S(0x9c5a44, 0.92, 0, { map: cloneTex(T.wallTile, 1, 1) });
   M.poster = new THREE.MeshStandardMaterial({ map: T.posterKohli, roughness: 0.5, metalness: 0, emissive: 0xffffff, emissiveMap: T.posterKohli, emissiveIntensity: 0.1 });
+  const galleryMat = (tex) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.1 });
+  M.posterODI = galleryMat(T.posterKohliODI);
+  M.posterTest = galleryMat(T.posterKohliTest);
+  M.posterIPL = galleryMat(T.posterKohliIPL);
 
   /* books palette */
   M.bookPalette = [
