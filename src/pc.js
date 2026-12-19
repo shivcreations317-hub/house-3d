@@ -8,11 +8,19 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
    - white cube shelf rack (3 x 4) with books, baskets, plants
    - white desk, RGB wall glow, tower with RGB fans, ultrawide monitor
    - RGB keyboard, mousepad, mouse, headset, gaming chair
-   - RGB desktop screen (CanvasTexture) + floating shelf + mini poster
+   - RGB desktop screen (CanvasTexture) + floating shelf
+   - sage accent wall + 3-frame Kohli ODI / Test / IPL gallery above the desk
+   Whole corner is shifted into Bedroom 2 (north wall, facing +z into the room)
+   via PC_DX / PC_DZ so the stair arrival & shared landing stay clear.
    ============================================================ */
 export function buildPcCorner(parent, M, T, lamps) {
   const UY = 3.16;
-  const pc = new THREE.Group(); pc.name = 'pcCorner'; parent.add(pc);
+  // Bedroom 2 north wall inner face is at z=2.98 (wall A center z=2.92, t=0.12);
+  // old corner was built against the z=0.12 face -> shift +2.86 in z and +0.10 in x.
+  const PC_DX = 0.10, PC_DZ = 2.86;
+  const pc = new THREE.Group(); pc.name = 'pcCorner';
+  pc.position.set(PC_DX, 0, PC_DZ);
+  parent.add(pc);
 
   const white = M.S(0xf2efe9, 0.55);
   const whiteSoft = M.S(0xe8e4dc, 0.72);
@@ -35,6 +43,13 @@ export function buildPcCorner(parent, M, T, lamps) {
   const violet = new THREE.MeshBasicMaterial({ color: 0x9a78ff, toneMapped: false });
   const mint = new THREE.MeshBasicMaterial({ color: 0x74ffb4, toneMapped: false });
   const amber = new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false });
+
+  // painted sage-green feature panel on the Bedroom 2 north wall behind the whole PC setup
+  // (local wall face is z=0.12; plane sits 1.5mm proud, from west corner to just before the door)
+  {
+    const accentMat = M.S(0x4d6259, 0.94);
+    planeMesh(3.08, 2.995, accentMat, 1.56, UY + 1.4975, 0.1215, { parent: pc, cast: false });
+  }
 
   /* ---------- little plant builders ---------- */
   function smallPlant({ potMat = white, potR = 0.05, potH = 0.08, leafMat = M.leaf2, leafMats = null, leafLen = 0.13, leafW = 0.065, count = 7, seed = 1 }) {
@@ -374,8 +389,8 @@ export function buildPcCorner(parent, M, T, lamps) {
       boxMesh(tw.w - 0.05, 0.008, tw.d - 0.08, M.S(0x24272e, 0.7), tw.x, ty + hh + 0.002, tw.z, { parent: t, cast: false });
     }
 
-    // ===== gaming chair =====
-    const ch = new THREE.Group(); place(ch, 2.86, 1.26, Math.PI + 0.8, UY); g.add(ch);
+    // ===== gaming chair (parked at the right end of the desk so the monitor stays visible) =====
+    const ch = new THREE.Group(); place(ch, 3.08, 1.10, Math.PI + 0.6, UY); g.add(ch);
     const cWhite = M.S(0xeeeae3, 0.72);
     const cBlack = M.S(0x1b1d22, 0.62);
     const cAccent = M.S(0x33c6e8, 0.5, 0.1, { emissive: 0x1aa0c0, emissiveIntensity: 0.35 });
@@ -420,10 +435,37 @@ export function buildPcCorner(parent, M, T, lamps) {
     const shPlant2 = smallPlant({ potMat: M.terracotta, potR: 0.045, potH: 0.075, leafMat: M.leafOlive, leafLen: 0.11, leafW: 0.055, count: 7, seed: 93 });
     shPlant2.position.set(2.42, UY + 1.756, 0.25); g.add(shPlant2);
     latheMesh([[0.001, 0], [0.042, 0], [0.06, 0.05], [0.036, 0.12], [0.02, 0.16], [0.028, 0.19], [0.001, 0.2]], M.sageCeramic, 20, { x: 2.62, y: UY + 1.756, z: 0.25, parent: g });
-    // mini framed Kohli poster
-    boxMesh(0.51, 0.66, 0.028, black, 2.2, UY + 2.4, 0.136, { parent: g });
-    boxMesh(0.45, 0.6, 0.016, M.trim, 2.2, UY + 2.4, 0.143, { parent: g, cast: false });
-    planeMesh(0.45, 0.6, M.poster, 2.2, UY + 2.4, 0.152, { parent: g, cast: false });
+  }
+
+  /* ================= KOHLI GALLERY — 3 framed prints (ODI / TEST / IPL) above the PC desk =================
+     Mounted on the Bedroom 2 feature wall (local wall face z = 0.12, facing +z into the room), centered over the
+     desk + monitor, with walnut frames, slim brass inlay, layered cream/white mats and a 0.5 cm reveal of the
+     sage accent wall between frames. They replace the larger single poster + the old mini poster. */
+  {
+    const cx0 = deskCX, gy = UY + 2.27, gap = 0.09, z0 = 0.12;
+    const prints = [M.posterODI, M.posterTest, M.posterIPL];
+    const artW = 0.285, artH = 0.38;
+    const matOW = 0.365, matOH = 0.46, matIW = 0.315, matIH = 0.41;
+    const fOW = 0.401, fOH = 0.496, bar = 0.02, fD = 0.036;
+    const fz = z0 + fD / 2, bz = z0 + fD + 0.0015;
+    for (let i = 0; i < 3; i++) {
+      const cx = cx0 + (i - 1) * (fOW + gap);
+      // warm walnut frame
+      boxMesh(bar, fOH, fD, M.walnut, cx - (fOW - bar) / 2, gy, fz, { parent: pc });
+      boxMesh(bar, fOH, fD, M.walnut, cx + (fOW - bar) / 2, gy, fz, { parent: pc });
+      boxMesh(fOW - bar * 2, bar, fD, M.walnut, cx, gy + (fOH - bar) / 2, fz, { parent: pc });
+      boxMesh(fOW - bar * 2, bar, fD, M.walnut, cx, gy - (fOH - bar) / 2, fz, { parent: pc });
+      // slim brass inlay line on the frame face
+      boxMesh(0.005, fOH - 0.024, 0.003, M.brass, cx - (fOW / 2 - 0.011), gy, bz, { parent: pc, cast: false });
+      boxMesh(0.005, fOH - 0.024, 0.003, M.brass, cx + (fOW / 2 - 0.011), gy, bz, { parent: pc, cast: false });
+      boxMesh(fOW - 0.03, 0.005, 0.003, M.brass, cx, gy + (fOH / 2 - 0.011), bz, { parent: pc, cast: false });
+      boxMesh(fOW - 0.03, 0.005, 0.003, M.brass, cx, gy - (fOH / 2 - 0.011), bz, { parent: pc, cast: false });
+      // double mat — cream outer, white inner
+      boxMesh(matOW, matOH, 0.008, M.linenCream, cx, gy, z0 + 0.011, { parent: pc, cast: false });
+      boxMesh(matIW, matIH, 0.004, M.trim, cx, gy, z0 + 0.017, { parent: pc, cast: false });
+      // format print (ODI / TEST / IPL)
+      planeMesh(artW, artH, prints[i], cx, gy, z0 + 0.0195, { parent: pc, cast: false });
+    }
   }
 
   // violet RGB ambience near the desk
@@ -434,7 +476,22 @@ export function buildPcCorner(parent, M, T, lamps) {
 
   return {
     group: pc,
-    screenRect: { cx: MON.cx, cy: MON.cy, cz: MON.z + 0.004, w: MON.w, h: MON.h },
+    screenRect: {
+      cx: MON.cx + PC_DX, cy: MON.cy, cz: MON.z + 0.004 + PC_DZ, w: MON.w, h: MON.h,
+      right: [1, 0, 0], up: [0, 1, 0], normal: [0, 0, 1],
+      // world-space occluders inside Bedroom 2 for the relocated PC corner
+      occluders: [
+        { min: [2.82, UY, 3.58], max: [3.54, UY + 1.62, 4.36] },   // gaming chair
+        { min: [2.55, UY, 5.88], max: [4.66, UY + 0.80, 7.52] },   // bed base
+        { min: [4.52, UY, 5.88], max: [4.66, UY + 1.20, 7.52] },   // headboard
+        { min: [4.20, UY, 5.35], max: [4.64, UY + 1.02, 5.85] },   // nightstand north
+        { min: [4.20, UY, 7.55], max: [4.64, UY + 1.02, 8.05] },   // nightstand south
+        { min: [1.25, UY, 10.27], max: [2.75, UY + 0.80, 10.86] }, // south study desk
+        { min: [0.12, UY, 9.00], max: [0.47, UY + 2.25, 10.68] },  // west bookcase
+        { min: [3.45, UY, 9.20], max: [4.45, UY + 0.95, 10.30] },  // reading armchair
+        { min: [3.70, UY, 2.92], max: [4.14, UY + 2.07, 3.68] },   // open bedroom door
+      ],
+    },
     drawScreen,
   };
 }

@@ -39,12 +39,11 @@ export function buildShell(parent, M, T) {
     const mat = M.S(0xffffff, 0.42, 0, { map: cloneTex(tex, w / (tileSize * 4), d / (tileSize * 4)) });
     planeMesh(w, d, mat, (x0 + x1) / 2, y, (z0 + z1) / 2, { rx: -Math.PI / 2, cast: false, parent: shell });
   }
-  woodFloor(0, 8, 0, 11);              // hall
+  woodFloor(0, 8, 0, 11);              // hall + living + foyer
   tileFloor(8, 16, 0, 3.6, T.floorTile, 0.6);   // kitchen
-  woodFloor(8, 16, 3.6, 7.4);          // master bedroom
-  woodFloor(8, 16, 7.4, 11);           // bedroom 2
+  woodFloor(8, 16, 3.6, 7.4);          // ground-floor master bedroom (the only GF bedroom)
+  woodFloor(8, 16, 7.4, 11);           // open lounge / library extension of the hall
   tileFloor(8, 10.3, 3.6, 5.7, T.bathTile, 0.4, 0.008);     // master bath
-  tileFloor(13.6, 16, 7.4, 9.6, T.bathTile, 0.4, 0.008);    // bath 2
 
   /* ================= walls ================= */
   function buildWall({ axis, at, from, to, t, mat, openings = [] }) {
@@ -71,7 +70,8 @@ export function buildShell(parent, M, T) {
   buildWall({ axis: 'x', at: 11, from: -0.12, to: 16.12, t: EXT, mat: M.wallExt, openings: [
     { from: 2.7, to: 3.9, bottom: 0, top: 2.25 },            // entrance
     { from: 5.0, to: 7.2, bottom: 0.05, top: 2.45 },         // sliding glass
-    { from: 12.7, to: 14.5, bottom: 0.55, top: 2.45 },       // bedroom 2 window
+    { from: 9.0, to: 10.8, bottom: 0.55, top: 2.45 },        // lounge window (west)
+    { from: 12.7, to: 14.5, bottom: 0.55, top: 2.45 },       // lounge window (east)
   ]});
   buildWall({ axis: 'z', at: 0, from: 0.12, to: 10.88, t: EXT, mat: M.wallExt, openings: [
     { from: 1.8, to: 3.6, bottom: 0.9, top: 2.4 },           // dining window
@@ -80,13 +80,12 @@ export function buildShell(parent, M, T) {
   ]});
   buildWall({ axis: 'z', at: 16, from: 0.12, to: 10.88, t: EXT, mat: M.wallExt, openings: [
     { from: 4.3, to: 6.5, bottom: 0.5, top: 2.45 },          // master window
-    { from: 8.95, to: 9.42, bottom: 1.35, top: 2.2 },        // bath 2 window
+    { from: 8.95, to: 9.42, bottom: 1.35, top: 2.2 },        // lounge high window
   ]});
-  // interior
-  buildWall({ axis: 'z', at: 8, from: 0, to: 11, t: INT, mat: M.wall, openings: [
+  // interior — ground floor has ONE master bedroom; the old Bedroom 2 / Bath 2 wing is now an open lounge
+  buildWall({ axis: 'z', at: 8, from: 0, to: 8.6, t: INT, mat: M.wall, openings: [
     { from: 1.3, to: 2.6, bottom: 0, top: 2.2 },             // kitchen opening
     { from: 6.15, to: 7.05, bottom: 0, top: 2.1 },           // master door
-    { from: 9.25, to: 10.15, bottom: 0, top: 2.1 },          // bed 2 door
   ]});
   buildWall({ axis: 'x', at: 3.6, from: 8, to: 16, t: INT, mat: M.wall });
   buildWall({ axis: 'x', at: 7.4, from: 8, to: 16, t: INT, mat: M.wall });
@@ -95,11 +94,6 @@ export function buildShell(parent, M, T) {
     { from: 4.75, to: 5.5, bottom: 0, top: 2.1 },
   ]});
   buildWall({ axis: 'x', at: 5.7, from: 8, to: 10.3, t: THIN, mat: M.wall });
-  // bath 2
-  buildWall({ axis: 'z', at: 13.6, from: 7.4, to: 9.6, t: THIN, mat: M.wall, openings: [
-    { from: 8.05, to: 8.8, bottom: 0, top: 2.1 },
-  ]});
-  buildWall({ axis: 'x', at: 9.6, from: 13.6, to: 16, t: THIN, mat: M.wall });
 
   /* ================= windows ================= */
   function windowUnit({ axis, at, from, to, bottom, top, wallT = EXT, panes = 2, transom = false, floorY = 0, grp = shell }) {
@@ -128,14 +122,15 @@ export function buildShell(parent, M, T) {
   windowUnit({ axis: 'z', at: 16, from: 4.3, to: 6.5, bottom: 0.5, top: 2.45, panes: 3 });
   windowUnit({ axis: 'z', at: 16, from: 8.95, to: 9.42, bottom: 1.35, top: 2.2, panes: 1 });
   windowUnit({ axis: 'x', at: 0, from: 10.6, to: 13.4, bottom: 1.05, top: 2.35, panes: 3 });
+  windowUnit({ axis: 'x', at: 11, from: 9.0, to: 10.8, bottom: 0.55, top: 2.45, panes: 2 });
   windowUnit({ axis: 'x', at: 11, from: 12.7, to: 14.5, bottom: 0.55, top: 2.45, panes: 2 });
 
   /* ================= trim & doors ================= */
-  function openingTrim({ axis, at, from, to, top, wallT = INT, mat = M.trim, th = 0.065 }) {
+  function openingTrim({ axis, at, from, to, top, wallT = INT, mat = M.trim, th = 0.065, baseY = 0 }) {
     const w = to - from;
     const g = new THREE.Group();
-    if (axis === 'x') g.position.set((from + to) / 2, 0, at);
-    else { g.position.set(at, 0, (from + to) / 2); g.rotation.y = -Math.PI / 2; }
+    if (axis === 'x') g.position.set((from + to) / 2, baseY, at);
+    else { g.position.set(at, baseY, (from + to) / 2); g.rotation.y = -Math.PI / 2; }
     shell.add(g);
     const d = wallT + 0.055;
     boxMesh(th, top, d, mat, -w / 2 + th / 2, top / 2, 0, { parent: g, cast: false });
@@ -143,9 +138,9 @@ export function buildShell(parent, M, T) {
     boxMesh(w, th, d, mat, 0, top - th / 2, 0, { parent: g, cast: false });
   }
 
-  function doorPanel({ hx, hz, width, height, yawDeg, mat, style = 'white', handle = true }) {
+  function doorPanel({ hx, hz, width, height, yawDeg, mat, style = 'white', handle = true, baseY = 0 }) {
     const g = new THREE.Group();
-    g.position.set(hx, 0, hz);
+    g.position.set(hx, baseY, hz);
     g.rotation.y = THREE.MathUtils.degToRad(yawDeg);
     shell.add(g);
     const th = 0.05;
@@ -204,36 +199,44 @@ export function buildShell(parent, M, T) {
   // master bedroom door
   openingTrim({ axis: 'z', at: 8, from: 6.15, to: 7.05, top: 2.1, wallT: INT });
   doorPanel({ hx: 8, hz: 6.15, width: 0.885, height: 2.07, yawDeg: -8, mat: M.trim });
-  // bedroom 2 door
-  openingTrim({ axis: 'z', at: 8, from: 9.25, to: 10.15, top: 2.1, wallT: INT });
-  doorPanel({ hx: 8, hz: 10.15, width: 0.885, height: 2.07, yawDeg: 8, mat: M.trim });
   // master bath door
   openingTrim({ axis: 'z', at: 10.3, from: 4.75, to: 5.5, top: 2.1, wallT: THIN, th: 0.055 });
   doorPanel({ hx: 10.3, hz: 5.5, width: 0.74, height: 2.07, yawDeg: 70, mat: M.trim });
-  // bath 2 door
-  openingTrim({ axis: 'z', at: 13.6, from: 8.05, to: 8.8, top: 2.1, wallT: THIN, th: 0.055 });
-  doorPanel({ hx: 13.6, hz: 8.8, width: 0.74, height: 2.07, yawDeg: -100, mat: M.trim });
 
-  /* ================= first floor: slab, walls, glazing, stairs, balcony ================= */
+  /* ================= first floor: full-footprint upper storey =================
+     The upper floor now covers the ENTIRE house footprint (x 0.12..15.88, z 0.12..10.88):
+       - Bedroom 2 (west)  : x 0.12..4.64,  z 2.98..10.88  (door from the landing in Wall A)
+       - Master suite (east): x 4.76..15.88, z 1.15..10.88 (door from the landing in Wall B)
+         sleeping area x 4.76..7.81 with a slatted feature wall at x 7.88 (z 2.95..6.22),
+         private lounge / study / dressing zones across the eastern wing x 7.95..15.88
+       - Shared core: common bathroom (NW), landing + L-shaped stairwell (N)
+       - New cantilevered south balcony off the master bedroom: x 4.9..8.7, z 11.12..12.82
+  */
   const UY = 3.16, UH = 3.0, UTOP = UY + UH;
   const upper = new THREE.Group(); upper.name = 'upper'; parent.add(upper);
   const slabMat = M.concreteLight;
   const slab = (x0, x1, z0, z1) => boxMesh(x1 - x0, 0.16, z1 - z0, slabMat, (x0 + x1) / 2, 3.08, (z0 + z1) / 2, { parent: upper });
-  // floor slab with L-shaped stairwell opening
-  slab(-0.12, 3.34, -0.12, 6.42);          // west of stairwell
-  slab(3.34, 6.98, 1.07, 6.42);            // south of main stair run
-  slab(6.98, 8.12, 1.63, 6.42);            // south-east of lower flight
-  slab(7.88, 8.12, -0.12, 1.63);           // under east wall beside stairwell
-  slab(3.34, 7.88, -0.12, 0.12);           // under north wall beside stairwell
+  // full-footprint floor slab with the L-shaped stairwell opening
+  slab(-0.12, 3.34, -0.12, 11.12);          // west strip
+  slab(3.34, 6.98, 1.07, 11.12);            // south of main stair run
+  slab(6.98, 7.88, 1.63, 11.12);            // south of lower flight / landing void
+  slab(7.88, 16.12, -0.12, 11.12);          // east wing
   // upper timber floor (excludes stairwell opening)
   function upperWood(x0, x1, z0, z1) {
     const w = x1 - x0, d = z1 - z0;
     const mat = M.S(0xffffff, 0.62, 0, { map: cloneTex(T.woodFloor, w / 1.8, d / 1.8) });
     planeMesh(w, d, mat, (x0 + x1) / 2, UY + 0.004, (z0 + z1) / 2, { rx: -Math.PI / 2, cast: false, parent: upper });
   }
-  upperWood(0.12, 3.34, 0.12, 6.18);
-  upperWood(3.34, 6.98, 1.07, 6.18);
-  upperWood(6.98, 7.88, 1.60, 6.18);
+  upperWood(0.12, 3.34, 0.12, 10.88);
+  upperWood(3.34, 6.98, 1.07, 10.88);
+  upperWood(6.98, 7.88, 1.63, 10.88);
+  upperWood(7.88, 15.88, 0.12, 10.88);
+  // upper bathroom: porcelain tile floor overlay (x 0.12..2.08, z 0.12..2.86)
+  {
+    const w = 1.96, d = 2.74;
+    const mat = M.S(0xffffff, 0.42, 0, { map: cloneTex(T.bathTile, w / 1.6, d / 1.6) });
+    planeMesh(w, d, mat, 1.10, UY + 0.008, 1.49, { rx: -Math.PI / 2, cast: false, parent: upper });
+  }
 
   function buildWallU({ axis, at, from, to, t, mat, openings = [] }) {
     const ops = [...openings].sort((a, b) => a.from - b.from);
@@ -251,67 +254,111 @@ export function buildShell(parent, M, T) {
       else boxMesh(t, hh, len, mat, at, cy, (a + b) / 2, { parent: upper });
     }
   }
-  // upper exterior walls
-  buildWallU({ axis: 'x', at: 0, from: -0.12, to: 8.12, t: EXT, mat: M.wallExt, openings: [
+  // upper exterior walls follow the full house perimeter
+  buildWallU({ axis: 'x', at: 0, from: -0.12, to: 16.12, t: EXT, mat: M.wallExt, openings: [
     { from: 5.0, to: 6.2, bottom: 1.45, top: 2.45 },          // stairwell window
+    { from: 9.3, to: 10.9, bottom: 0.8, top: 2.45 },          // master office window 1
+    { from: 12.5, to: 14.1, bottom: 0.8, top: 2.45 },         // master office window 2
   ]});
-  buildWallU({ axis: 'z', at: 0, from: -0.12, to: 6.42, t: EXT, mat: M.wallExt, openings: [
-    { from: 1.5, to: 2.1, bottom: 0.9, top: 2.4 },            // west slot window
-    { from: 5.0, to: 5.9, bottom: 0.55, top: 2.45 },          // west lounge window
+  buildWallU({ axis: 'z', at: 0, from: 0.12, to: 10.88, t: EXT, mat: M.wallExt, openings: [
+    { from: 1.5, to: 2.1, bottom: 0.9, top: 2.4 },            // bath slot window
+    { from: 5.0, to: 5.9, bottom: 0.55, top: 2.45 },          // bedroom 2 west window 1
+    { from: 7.5, to: 8.9, bottom: 0.6, top: 2.45 },           // bedroom 2 west window 2
   ]});
-  buildWallU({ axis: 'z', at: 8, from: -0.12, to: 6.42, t: EXT, mat: M.wallExt });
-  buildWallU({ axis: 'x', at: 6.3, from: -0.12, to: 8.12, t: EXT, mat: M.wallExt, openings: [
-    { from: 0.8, to: 7.2, bottom: 0.04, top: 2.55 },          // panoramic balcony glazing
+  buildWallU({ axis: 'z', at: 16, from: 0.12, to: 10.88, t: EXT, mat: M.wallExt, openings: [
+    { from: 2.4, to: 4.0, bottom: 0.6, top: 2.45 },           // master lounge east window 1
+    { from: 6.4, to: 8.0, bottom: 0.6, top: 2.45 },           // master lounge east window 2
   ]});
+  buildWallU({ axis: 'x', at: 11, from: -0.12, to: 16.12, t: EXT, mat: M.wallExt, openings: [
+    { from: 1.1, to: 2.9, bottom: 0.6, top: 2.45 },           // bedroom 2 south window
+    { from: 5.3, to: 7.7, bottom: 0.04, top: 2.55 },          // master balcony sliding door
+    { from: 9.6, to: 11.2, bottom: 0.6, top: 2.45 },          // master south window 1
+    { from: 12.6, to: 14.4, bottom: 0.6, top: 2.45 },         // master south window 2
+  ]});
+
+  /* ---------- upper partitions ----------
+     - Wall A (bedroom 2 north / landing south): z=2.92, x 0.12..4.70, door x 3.72..4.56
+     - Wall B (bedroom 2 east / master west):    x=4.70, z 1.07..10.88, door z 1.55..2.39
+     - Wall C (bath east / landing west):        x=2.14, z 0.12..2.86, door z 1.92..2.66
+     - Feature wall behind master bed:           x=7.88, z 2.95..6.22 (walkways north & south)
+     - Stairwell enclosed on south/east by walls */
+  buildWallU({ axis: 'x', at: 2.92, from: 0.12, to: 4.70, t: 0.12, mat: M.wall, openings: [
+    { from: 3.72, to: 4.56, bottom: 0, top: 2.10 },
+  ]});
+  buildWallU({ axis: 'z', at: 4.70, from: 1.07, to: 10.88, t: 0.12, mat: M.wall, openings: [
+    { from: 1.55, to: 2.39, bottom: 0, top: 2.10 },
+  ]});
+  buildWallU({ axis: 'z', at: 2.14, from: 0.12, to: 2.86, t: 0.12, mat: M.wall, openings: [
+    { from: 1.92, to: 2.66, bottom: 0, top: 2.10 },
+  ]});
+  // feature wall behind the master bed (double-sided: slats on both faces, walkways north & south)
+  boxMesh(0.14, UH, 3.27, M.wall, 7.88, UY + UH / 2, 4.585, { parent: upper });
+  // stairwell enclosure walls around master's north-west corner (non-overlapping boxes)
+  boxMesh(2.40, UH, 0.12, M.wall, 5.84, UY + UH / 2, 1.09, { parent: upper });   // x 4.64..7.04, z 1.03..1.15
+  boxMesh(0.12, UH, 0.42, M.wall, 6.98, UY + UH / 2, 1.36, { parent: upper });   // x 6.92..7.04, z 1.15..1.57
+  boxMesh(0.96, UH, 0.12, M.wall, 7.40, UY + UH / 2, 1.63, { parent: upper });   // x 6.92..7.88, z 1.57..1.69
+
   // upper windows
   windowUnit({ axis: 'z', at: 0, from: 1.5, to: 2.1, bottom: 0.9, top: 2.4, panes: 1, floorY: UY, grp: upper });
   windowUnit({ axis: 'z', at: 0, from: 5.0, to: 5.9, bottom: 0.55, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'z', at: 0, from: 7.5, to: 8.9, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
   windowUnit({ axis: 'x', at: 0, from: 5.0, to: 6.2, bottom: 1.45, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'x', at: 0, from: 9.3, to: 10.9, bottom: 0.8, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'x', at: 0, from: 12.5, to: 14.1, bottom: 0.8, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'z', at: 16, from: 2.4, to: 4.0, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'z', at: 16, from: 6.4, to: 8.0, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'x', at: 11, from: 1.1, to: 2.9, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'x', at: 11, from: 9.6, to: 11.2, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
+  windowUnit({ axis: 'x', at: 11, from: 12.6, to: 14.4, bottom: 0.6, top: 2.45, panes: 2, floorY: UY, grp: upper });
 
-  // panoramic sliding glass wall (south, onto balcony)
-  (function upperGlazing() {
-    const from = 0.8, to = 7.2, bottom = 0.04, top = 2.55, z = 6.3;
+  // sliding glass door from the master bedroom to the new south balcony
+  (function masterBalconyDoor() {
+    const from = 5.3, to = 7.7, bottom = 0.04, top = 2.55, z = 11;
     const yc = UY + (bottom + top) / 2, h = top - bottom;
     boxMesh(to - from, 0.07, 0.26, M.windowFrame, (from + to) / 2, UY + top - 0.035, z, { parent: upper });
     boxMesh(to - from, 0.055, 0.26, M.windowFrame, (from + to) / 2, UY + bottom + 0.028, z, { parent: upper });
     boxMesh(0.07, h, 0.26, M.windowFrame, from + 0.035, yc, z, { parent: upper });
     boxMesh(0.07, h, 0.26, M.windowFrame, to - 0.035, yc, z, { parent: upper });
-    for (const mx of [2.3, 4.7, 5.95]) boxMesh(0.07, h - 0.1, 0.16, M.windowFrame, mx, yc, z, { parent: upper });
-    // fixed panes
-    for (const [a, b] of [[0.87, 2.265], [4.735, 5.915], [5.985, 7.13]]) {
-      const w = b - a, cx = (a + b) / 2;
-      boxMesh(w, 0.05, 0.07, M.windowFrame, cx, UY + top - 0.095, z, { parent: upper, cast: false });
-      boxMesh(w, 0.05, 0.07, M.windowFrame, cx, UY + bottom + 0.08, z, { parent: upper, cast: false });
-      planeMesh(w, h - 0.25, M.glass, cx, yc, z, { parent: upper, cast: false, recv: false });
-    }
-    // sliding door panels (one slightly ajar)
-    function slidePanel(cx, cz, w) {
+    boxMesh(to - from - 0.1, 0.012, 0.07, M.steelDark, (from + to) / 2, UY + 0.008, z - 0.055, { parent: upper, cast: false });
+    function panel(cx, cz, w) {
       const g = new THREE.Group(); g.position.set(cx, yc, cz); upper.add(g);
-      const ph = h - 0.14, f = 0.06;
+      const ph = h - 0.1, f = 0.06;
       boxMesh(w, f, 0.05, M.windowFrame, 0, ph / 2 - f / 2, 0, { parent: g });
       boxMesh(w, f, 0.05, M.windowFrame, 0, -ph / 2 + f / 2, 0, { parent: g });
       boxMesh(f, ph, 0.05, M.windowFrame, -w / 2 + f / 2, 0, 0, { parent: g });
       boxMesh(f, ph, 0.05, M.windowFrame, w / 2 - f / 2, 0, 0, { parent: g });
-      planeMesh(w - 2 * f + 0.01, ph - 2 * f + 0.01, M.glass, 0, 0, 0, { parent: g, cast: false, recv: false });
+      planeMesh(w - 2 * f + 0.012, ph - 2 * f + 0.012, M.glass, 0, 0, 0, { parent: g, cast: false, recv: false });
       return g;
     }
-    slidePanel(2.94, z + 0.035, 1.21);
-    slidePanel(4.02, z - 0.035, 1.21);
-    cylMesh(0.016, 0.016, 0.34, M.chrome, 3.55, UY + 1.05, z - 0.075, { parent: upper, radial: 12 });
-    boxMesh(0.035, 0.5, 0.05, M.chrome, 3.42, UY + 1.05, z - 0.075, { parent: upper, cast: false });
+    panel(5.91, z + 0.035, 1.16);
+    panel(7.09, z - 0.035, 1.16);
+    for (const [px, pz] of [[6.40, z - 0.075], [6.60, z + 0.075]]) {
+      boxMesh(0.028, 0.5, 0.04, M.chrome, px, UY + 1.05, pz, { parent: upper, cast: false });
+    }
   })();
-  addCurtains(parent, M, { axis: 'x', at: 6.3, from: 0.8, to: 7.2, side: -1, mat: M.linenCream, top: 2.70, panelW: 0.46, floorY: UY });
-  addCurtains(parent, M, { axis: 'z', at: 0, from: 5.0, to: 5.9, side: 1, mat: M.linenWhite, top: 2.62, panelW: 0.3, floorY: UY });
 
-  // upper ceiling (invisible from above, blocks sun) + trim/fascia + cladding accents
-  planeMesh(8.5, 6.8, M.ceiling, 4.0, UTOP, 3.15, { rx: Math.PI / 2, cast: true, recv: true, parent: upper });
+  // curtains for the upper windows + balcony door
+  addCurtains(parent, M, { axis: 'x', at: 11, from: 5.3, to: 7.7, side: -1, mat: M.linenCream, top: 2.70, panelW: 0.46, floorY: UY });
+  addCurtains(parent, M, { axis: 'z', at: 0, from: 5.0, to: 5.9, side: 1, mat: M.linenWhite, top: 2.62, panelW: 0.3, floorY: UY });
+  addCurtains(parent, M, { axis: 'z', at: 0, from: 7.5, to: 8.9, side: 1, mat: M.fabSage, top: 2.66, panelW: 0.36, floorY: UY });
+  addCurtains(parent, M, { axis: 'x', at: 11, from: 1.1, to: 2.9, side: -1, mat: M.linenCream, top: 2.66, panelW: 0.36, floorY: UY });
+  addCurtains(parent, M, { axis: 'x', at: 0, from: 9.3, to: 10.9, side: 1, mat: M.linenCream, top: 2.66, panelW: 0.34, floorY: UY });
+  addCurtains(parent, M, { axis: 'x', at: 0, from: 12.5, to: 14.1, side: 1, mat: M.linenCream, top: 2.66, panelW: 0.34, floorY: UY });
+  addCurtains(parent, M, { axis: 'z', at: 16, from: 2.4, to: 4.0, side: -1, mat: M.linenCream, top: 2.7, panelW: 0.36, floorY: UY });
+  addCurtains(parent, M, { axis: 'z', at: 16, from: 6.4, to: 8.0, side: -1, mat: M.linenCream, top: 2.7, panelW: 0.36, floorY: UY });
+  addCurtains(parent, M, { axis: 'x', at: 11, from: 9.6, to: 11.2, side: -1, mat: M.linenWhite, top: 2.66, panelW: 0.34, floorY: UY });
+  addCurtains(parent, M, { axis: 'x', at: 11, from: 12.6, to: 14.4, side: -1, mat: M.linenWhite, top: 2.66, panelW: 0.36, floorY: UY });
+
+  // upper ceiling (invisible from above, blocks sun) + shadow-gap band around the roof line
+  planeMesh(16.4, 11.2, M.ceiling, 8.0, UTOP, 5.5, { rx: Math.PI / 2, cast: true, recv: true, parent: upper });
   for (const [w, h, d, x, y, z] of [
-    [8.36, 0.2, 0.07, 4.0, 6.04, -0.165], [8.36, 0.2, 0.07, 4.0, 6.04, 6.465],
-    [0.07, 0.2, 6.66, -0.165, 6.04, 3.15], [0.07, 0.2, 6.66, 8.165, 6.04, 3.15],
+    [16.4, 0.2, 0.07, 8.0, 6.04, -0.165], [16.4, 0.2, 0.07, 8.0, 6.04, 11.165],
+    [0.07, 0.2, 11.4, -0.165, 6.04, 5.5], [0.07, 0.2, 11.4, 16.165, 6.04, 5.5],
   ]) boxMesh(w, h, d, M.fasciaDark, x, y, z, { parent: upper, cast: false });
-  // timber slat feature panels on upper east / west walls
-  boxMesh(0.035, 2.25, 1.9, M.slatMatTall, 8.135, 4.55, 3.1, { parent: upper, cast: false });
+  // timber slat feature panels: west facade + both faces of the master bed feature wall
   boxMesh(0.035, 2.0, 1.7, M.slatMatTall, -0.135, 4.25, 3.4, { parent: upper, cast: false });
+  boxMesh(0.022, 2.75, 3.12, M.slatMatTall, 7.80, UY + 1.43, 4.585, { parent: upper, cast: false });
+  boxMesh(0.022, 2.65, 2.2, M.slatMatTall, 7.96, UY + 1.325, 4.85, { parent: upper, cast: false });
 
   /* ---------- interior staircase (L-shaped, oak + white + steel) ---------- */
   (function stairs() {
@@ -378,19 +425,30 @@ export function buildShell(parent, M, T) {
     // oak handrail
     boxMesh(L + 0.04, 0.055, 0.085, M.oak, 0, 1.0, 0, { parent: g, cast: false });
   }
-  guardRun(3.36, 1.09, 6.98, 1.09, 2);
-  guardRun(6.98, 1.09, 6.98, 1.63, 1);
-  guardRun(6.98, 1.63, 7.88, 1.63, 1);
+  // guard along the landing edge above the main flight + east side of the lower flight void
+  guardRun(3.36, 1.09, 4.64, 1.09, 1);
+  guardRun(7.92, 0.16, 7.92, 1.63, 1);
 
-  /* ---------- balcony deck + slab + fascia ---------- */
-  // slab 3.0..3.145, decking 3.13..3.16, footprint x -0.12..8.12, z 6.42..9.02
-  boxMesh(8.24, 0.145, 2.6, slabMat, 4.0, 3.0725, 7.72, { parent: upper });
-  boxMesh(8.24, 0.03, 2.6, M.deck, 4.0, 3.145, 7.72, { parent: upper });
-  boxMesh(8.36, 0.2, 0.06, M.fasciaDark, 4.0, 3.06, 9.05, { parent: upper, cast: false });
-  boxMesh(0.06, 0.2, 2.66, M.fasciaDark, -0.15, 3.06, 7.72, { parent: upper, cast: false });
-  boxMesh(0.06, 0.2, 2.66, M.fasciaDark, 8.15, 3.06, 7.72, { parent: upper, cast: false });
+  /* ---------- first-floor interior doors (shared landing -> master / bedroom 2 / bath) ---------- */
+  // Bedroom 2 door (wall A)
+  openingTrim({ axis: 'x', at: 2.92, from: 3.72, to: 4.56, top: 2.10, wallT: 0.12, baseY: UY });
+  doorPanel({ hx: 3.72, hz: 2.92, width: 0.84, height: 2.07, yawDeg: -62, mat: M.trim, baseY: UY });
+  // Master bedroom door (wall B)
+  openingTrim({ axis: 'z', at: 4.70, from: 1.55, to: 2.39, top: 2.10, wallT: 0.12, baseY: UY });
+  doorPanel({ hx: 4.70, hz: 1.55, width: 0.84, height: 2.07, yawDeg: -24, mat: M.trim, baseY: UY });
+  // Common bathroom door (wall C)
+  openingTrim({ axis: 'z', at: 2.14, from: 1.92, to: 2.66, top: 2.10, wallT: 0.12, th: 0.055, baseY: UY });
+  doorPanel({ hx: 2.14, hz: 2.66, width: 0.74, height: 2.07, yawDeg: 150, mat: M.trim, baseY: UY });
+
+  /* ---------- cantilevered south balcony (off the master bedroom) ---------- */
+  // slab 3.0..3.145, decking 3.13..3.16, footprint x 4.9..8.7, z 11.12..12.82
+  boxMesh(3.8, 0.145, 1.7, slabMat, 6.8, 3.0725, 11.97, { parent: upper });
+  boxMesh(3.8, 0.03, 1.7, M.deck, 6.8, 3.145, 11.97, { parent: upper });
+  boxMesh(3.92, 0.2, 0.06, M.fasciaDark, 6.8, 3.06, 12.85, { parent: upper, cast: false });
+  boxMesh(0.06, 0.2, 1.76, M.fasciaDark, 4.87, 3.06, 11.97, { parent: upper, cast: false });
+  boxMesh(0.06, 0.2, 1.76, M.fasciaDark, 8.73, 3.06, 11.97, { parent: upper, cast: false });
   // recessed LED downlights in balcony soffit
-  for (const lx of [1.2, 2.9, 4.9, 6.7]) cylMesh(0.07, 0.07, 0.012, M.ledStrip, lx, 2.994, 7.75, { parent: upper, radial: 18, cast: false });
+  for (const lx of [5.45, 6.35, 7.25, 8.15]) cylMesh(0.07, 0.07, 0.012, M.ledStrip, lx, 2.994, 11.86, { parent: upper, radial: 18, cast: false });
 
   // glass balustrade around balcony (south, west, east)
   function balconyGuard(x0, z0, x1, z1, panels = 2) {
@@ -407,48 +465,67 @@ export function buildShell(parent, M, T) {
     }
     boxMesh(L + 0.04, 0.055, 0.085, M.oak, 0, 1.075, 0, { parent: g, cast: false });
   }
-  balconyGuard(-0.09, 8.96, 8.09, 8.96, 3);   // south
-  balconyGuard(-0.09, 6.48, -0.09, 8.96, 2); // west
-  balconyGuard(8.09, 6.48, 8.09, 8.96, 2);   // east
+  balconyGuard(4.93, 12.79, 8.67, 12.79, 3);   // south
+  balconyGuard(4.93, 11.16, 4.93, 12.79, 2);   // west
+  balconyGuard(8.67, 11.16, 8.67, 12.79, 2);   // east
 
   /* ================= ceiling (blocks sun, invisible from above) ================= */
   const ceil = planeMesh(16.5, 11.5, M.ceiling, 8, WALL_H - 0.004, 5.5, { rx: Math.PI / 2, cast: true, recv: true, parent: shell });
 
-  /* ================= roof (toggle) ================= */
+  /* ================= roof (toggle) — one roof over the whole two-storey house ================= */
   const roofGroup = new THREE.Group(); roofGroup.name = 'roof'; roofGroup.visible = false; parent.add(roofGroup);
-  // lower roofs (east wing + south strip over living room)
-  boxMesh(8.74, 0.16, 11.84, M.roof, 12.49, 3.08, 5.5, { parent: roofGroup, cast: false });      // x 8.12..16.86, z -0.42..11.42
-  boxMesh(8.54, 0.16, 2.40, M.roof, 3.85, 3.08, 10.22, { parent: roofGroup, cast: false });      // x -0.42..8.12, z 9.02..11.42
-  // upper roof slab
-  boxMesh(8.8, 0.24, 7.1, M.roofUpper, 4.0, 6.29, 3.15, { parent: roofGroup, cast: false });     // x -0.40..8.40, z -0.40..6.70, y 6.17..6.41
-  // upper parapets
+  // main roof slab (x -0.40..16.40, z -0.40..11.40, y 6.17..6.41)
+  boxMesh(16.8, 0.24, 11.8, M.roofUpper, 8, 6.29, 5.5, { parent: roofGroup, cast: false });
+  // dark shadow-line under the roof edge
+  boxMesh(16.84, 0.055, 0.08, M.fasciaDark, 8, 6.175, -0.38, { parent: roofGroup, cast: false });
+  boxMesh(16.84, 0.055, 0.08, M.fasciaDark, 8, 6.175, 11.38, { parent: roofGroup, cast: false });
+  boxMesh(0.08, 0.055, 11.8, M.fasciaDark, -0.38, 6.175, 5.5, { parent: roofGroup, cast: false });
+  boxMesh(0.08, 0.055, 11.8, M.fasciaDark, 16.38, 6.175, 5.5, { parent: roofGroup, cast: false });
+  // parapets with dark metal coping
   const pT2 = 0.16, pH2 = 0.42, pY2 = 6.41 + pH2 / 2;
-  boxMesh(9.12, pH2, pT2, M.wallExt, 4.0, pY2, -0.48, { parent: roofGroup, cast: false });
-  boxMesh(9.12, pH2, pT2, M.wallExt, 4.0, pY2, 6.78, { parent: roofGroup, cast: false });
-  boxMesh(pT2, pH2, 7.42, M.wallExt, -0.48, pY2, 3.15, { parent: roofGroup, cast: false });
-  boxMesh(pT2, pH2, 7.42, M.wallExt, 8.48, pY2, 3.15, { parent: roofGroup, cast: false });
-  // lower parapets
-  const pY1 = 3.16 + 0.17;
-  const lowParas = [
-    [8.82, 0.34, 0.14, 12.53, 3.33, -0.42], [0.14, 0.34, 11.98, 16.94, 3.33, 5.5],
-    [17.36, 0.34, 0.14, 8.26, 3.33, 11.42], [0.14, 0.34, 2.40, -0.42, 3.33, 10.22],
-  ];
-  for (const [w, h, d, x, y, z] of lowParas) boxMesh(w, h, d, M.wallExt, x, y, z, { parent: roofGroup, cast: false });
-  void pY1;
-  // rooftop equipment (seen when roof is on)
-  for (const ax of [6.6, 5.5]) {
-    boxMesh(0.9, 0.58, 0.68, M.steelDark, ax, 6.70, 1.05, { parent: roofGroup, cast: false });
-    cylMesh(0.24, 0.24, 0.03, M.blackMetal, ax, 6.995, 1.05, { parent: roofGroup, radial: 20, cast: false });
+  boxMesh(17.12, pH2, pT2, M.wallExt, 8.0, pY2, -0.48, { parent: roofGroup, cast: false });
+  boxMesh(17.12, pH2, pT2, M.wallExt, 8.0, pY2, 11.48, { parent: roofGroup, cast: false });
+  boxMesh(pT2, pH2, 11.8, M.wallExt, -0.48, pY2, 5.5, { parent: roofGroup, cast: false });
+  boxMesh(pT2, pH2, 11.8, M.wallExt, 16.48, pY2, 5.5, { parent: roofGroup, cast: false });
+  boxMesh(17.16, 0.04, 0.2, M.fasciaDark, 8.0, 6.85, -0.48, { parent: roofGroup, cast: false });
+  boxMesh(17.16, 0.04, 0.2, M.fasciaDark, 8.0, 6.85, 11.48, { parent: roofGroup, cast: false });
+  boxMesh(0.2, 0.04, 11.76, M.fasciaDark, -0.48, 6.85, 5.5, { parent: roofGroup, cast: false });
+  boxMesh(0.2, 0.04, 11.76, M.fasciaDark, 16.48, 6.85, 5.5, { parent: roofGroup, cast: false });
+  // rooftop heat-pump condensers
+  for (const ax of [10.2, 11.55]) {
+    boxMesh(1.02, 0.66, 0.74, M.steelDark, ax, 6.74, 9.55, { parent: roofGroup, cast: false });
+    cylMesh(0.25, 0.25, 0.035, M.blackMetal, ax, 7.085, 9.55, { parent: roofGroup, radial: 22, cast: false });
+    for (const sx of [-0.45, 0.45]) boxMesh(0.04, 0.1, 0.76, M.blackMetal, ax + sx, 6.48, 9.55, { parent: roofGroup, cast: false });
   }
-  for (const [vx, vz, vh] of [[1.1, 1.0, 0.46], [1.55, 1.15, 0.34], [7.2, 4.6, 0.4]]) {
+  // solar array on the east roof (2 rows x 3 tilted panels)
+  {
+    const solarMat = M.S(0x14233d, 0.22, 0.45, { envMapIntensity: 1.3 });
+    const rails = M.steel;
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const px = 11.1 + c * 1.62, pz = 4.2 + r * 2.6;
+      const pg = new THREE.Group(); pg.position.set(px, 6.63, pz); pg.rotation.x = 0.3; roofGroup.add(pg);
+      boxMesh(1.5, 0.045, 1.05, M.steelDark, 0, 0, 0, { parent: pg, cast: false });
+      boxMesh(1.42, 0.018, 0.97, solarMat, 0, 0.032, 0, { parent: pg, cast: false });
+      for (const sx of [-0.47, 0, 0.47]) boxMesh(0.022, 0.024, 0.97, rails, sx, 0.044, 0, { parent: pg, cast: false });
+      for (const sx of [-0.55, 0.55]) {
+        boxMesh(0.05, 0.22, 0.05, M.steelDark, sx, -0.14, -0.36, { parent: pg, cast: false });
+        boxMesh(0.05, 0.05, 0.05, M.steelDark, sx, -0.06, 0.4, { parent: pg, cast: false });
+      }
+    }
+  }
+  // skylight above the landing
+  boxMesh(1.15, 0.12, 0.95, M.fasciaDark, 2.3, 6.47, 2.85, { parent: roofGroup, cast: false });
+  planeMesh(0.98, 0.78, M.glass, 2.3, 6.535, 2.85, { rx: -Math.PI / 2, parent: roofGroup, cast: false, recv: false });
+  // vents / flues
+  for (const [vx, vz, vh] of [[1.1, 1.0, 0.46], [1.55, 1.15, 0.34], [14.6, 1.2, 0.5], [5.8, 8.9, 0.42], [2.4, 6.2, 0.38]]) {
     cylMesh(0.06, 0.07, vh, M.steelDark, vx, 6.41 + vh / 2, vz, { parent: roofGroup, radial: 12, cast: false });
     cylMesh(0.1, 0.1, 0.04, M.steelDark, vx, 6.41 + vh + 0.02, vz, { parent: roofGroup, radial: 12, cast: false });
   }
-  // skylight
-  boxMesh(1.15, 0.12, 0.95, M.fasciaDark, 2.3, 6.47, 2.85, { parent: roofGroup, cast: false });
-  planeMesh(0.98, 0.78, M.glass, 2.3, 6.535, 2.85, { rx: -Math.PI / 2, parent: roofGroup, cast: false, recv: false });
-  // gutter/downpipe accents on east wing
-  boxMesh(0.12, 2.9, 0.12, M.fasciaDark, 16.2, 1.45, 11.1, { parent: shell, cast: false });
+  // roof access hatch above the west wing
+  boxMesh(0.86, 0.14, 0.86, M.steelDark, 5.0, 6.48, 4.2, { parent: roofGroup, cast: false });
+  boxMesh(0.92, 0.035, 0.92, M.fasciaDark, 5.0, 6.565, 4.2, { parent: roofGroup, cast: false });
+  // gutter/downpipe accent on the south-east corner of the full-height facade
+  boxMesh(0.12, 5.84, 0.12, M.fasciaDark, 16.2, 2.92, 11.08, { parent: shell, cast: false });
 
   /* ================= exterior dressing ================= */
   // ground (large lawn under house, garden, and street)

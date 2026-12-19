@@ -13,19 +13,22 @@ import { buildPcCorner } from './pc.js';
 const UY = 3.16;
 
 const VIEWS = {
-  overview:   { pos: [23.8, 13.4, 31.5], target: [6.2, 1.3, 8.6], fov: 50, label: 'Overview' },
-  firstfloor: { pos: [0.78, UY + 1.78, 5.78], target: [4.4, UY + 1.02, 1.5], fov: 74, label: 'First Floor' },
-  balcony:    { pos: [7.78, UY + 1.62, 8.74], target: [1.6, UY + 1.1, 7.3], fov: 68, label: 'Balcony' },
-  living:     { pos: [1.3, 1.68, 9.15], target: [6.35, 0.9, 7.15], fov: 62, label: 'Living' },
-  dining:     { pos: [6.8, 1.7, 5.75],  target: [3.25, 0.95, 3.15], fov: 62, label: 'Dining' },
-  kitchen:    { pos: [9.3, 1.66, 3.05], target: [13.5, 0.92, 1.1], fov: 64, label: 'Kitchen' },
-  master:     { pos: [10.38, 1.66, 6.12], target: [12.88, 0.85, 4.52], fov: 66, label: 'Master Bed' },
-  bed2:       { pos: [8.48, 1.66, 8.5], target: [11.2, 0.8, 9.95], fov: 64, label: 'Bed 2' },
-  bath1:      { pos: [10.18, 1.6, 5.12], target: [8.95, 1.15, 4.45], fov: 82, label: 'Master Bath' },
-  bath2:      { pos: [13.6, 1.6, 8.34], target: [15.02, 1.22, 7.98], fov: 82, label: 'Bath 2' },
-  top:        { pos: [8, 24.5, 6.8], target: [8, 0, 5.6], fov: 50, label: 'Top View' },
-  front:      { pos: [3.4, 2.7, 23.0], target: [7.0, 1.6, 6.0], fov: 52, label: 'Front' },
-  street:     { pos: [20.8, 8.4, 35.8], target: [5.2, 2.5, 9.2], fov: 55, label: 'Street' },
+  overview:    { pos: [23.8, 13.4, 31.5], target: [6.2, 1.3, 8.6], fov: 50, label: 'Overview' },
+  firstfloor:  { pos: [3.55, UY + 1.62, 8.75], target: [1.55, UY + 1.19, 4.8], fov: 80, label: 'First Floor' },
+  uppermaster: { pos: [7.5, UY + 1.65, 6.55], target: [5.3, UY + 1.10, 4.4], fov: 72, label: 'Upper Master' },
+  upperlounge: { pos: [14.6, UY + 1.68, 2.35], target: [9.2, UY + 0.95, 6.2], fov: 76, label: 'Upper Lounge' },
+  upperhall:   { pos: [2.42, UY + 1.68, 0.62], target: [3.92, UY + 1.15, 2.30], fov: 86, label: 'Upper Hall' },
+  upperbath:   { pos: [1.58, UY + 1.60, 1.95], target: [0.95, UY + 1.05, 0.75], fov: 86, label: 'Upper Bath' },
+  balcony:     { pos: [5.18, UY + 1.64, 11.45], target: [7.95, UY + 0.86, 12.3], fov: 72, label: 'Balcony' },
+  living:      { pos: [1.3, 1.68, 9.15], target: [6.35, 0.9, 7.15], fov: 62, label: 'Living' },
+  lounge:      { pos: [8.5, 1.7, 10.05], target: [12.35, 1.05, 8.5], fov: 72, label: 'GF Lounge' },
+  dining:      { pos: [6.8, 1.7, 5.75],  target: [3.25, 0.95, 3.15], fov: 62, label: 'Dining' },
+  kitchen:     { pos: [9.3, 1.66, 3.05], target: [13.5, 0.92, 1.1], fov: 64, label: 'Kitchen' },
+  master:      { pos: [10.38, 1.66, 6.12], target: [12.88, 0.85, 4.52], fov: 66, label: 'GF Master' },
+  bath1:       { pos: [10.18, 1.6, 5.12], target: [8.95, 1.15, 4.45], fov: 82, label: 'GF Bath' },
+  top:         { pos: [8, 24.5, 6.8], target: [8, 0, 5.6], fov: 50, label: 'Top View' },
+  front:       { pos: [3.4, 2.7, 23.0], target: [7.0, 1.6, 6.0], fov: 52, label: 'Front' },
+  street:      { pos: [20.8, 8.4, 35.8], target: [5.2, 2.5, 9.2], fov: 55, label: 'Street' },
 };
 
 const $ = (s) => document.querySelector(s);
@@ -161,8 +164,10 @@ function init() {
   const house = new THREE.Group(); house.name = 'Modern2BHK'; scene.add(house);
   const { roofGroup } = buildShell(house, M, T);
   const lamps = [];
-  buildInteriors(house, M, T, lamps);
+  const screens = {};
+  buildInteriors(house, M, T, lamps, screens);
   const pcInfo = buildPcCorner(house, M, T, lamps);
+  screens.pc = pcInfo.screenRect;
   const street = buildStreet(scene, M, T, lamps);
 
   /* ---------- static batching ---------- */
@@ -214,23 +219,13 @@ function init() {
   }
   controls.addEventListener('start', () => { tween = null; });
 
-  /* ---------- PC monitor: YouTube playback overlay (iframe projected onto the 3D screen) ---------- */
-  const ytWrap = document.createElement('div');
-  ytWrap.id = 'yt-monitor';
-  ytWrap.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:360px;transform-origin:0 0;pointer-events:none;z-index:2;opacity:0;overflow:hidden;background:#000;will-change:transform';
-  const ytHost = document.createElement('div');
-  ytHost.id = 'yt-player';
-  ytWrap.appendChild(ytHost);
-  document.body.appendChild(ytWrap);
-  let ytPlayer = null, ytReady = false, ytFailed = false, ytMuted = true, ytId = '', ytVisible = false, ytApiLoaded = false, ytNotified = false;
-  const DEFAULT_YT_ID = 'l4ukT5Ie-Go'; // GTA 6 Loading Screen (FULL) – First Look! plays on the PC monitor when hosted over http(s)
-  const ytQueue = [];
+  /* ---------- screens: YouTube overlays projected exactly onto the 3D panels (PC monitor + 3 TVs) ---------- */
   let toastEl = null, toastTimer = 0;
   function pcToast(msg, ms = 3600) {
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.id = 'pc-toast';
-      toastEl.style.cssText = 'position:fixed;left:50%;bottom:66px;transform:translateX(-50%) translateY(8px);max-width:min(88vw,440px);text-align:center;padding:9px 14px;border-radius:12px;background:rgba(10,12,22,.9);border:1px solid rgba(255,255,255,.14);color:#eef1ff;font:600 12.5px/1.35 system-ui,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);z-index:40;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease';
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);max-width:min(88vw,440px);text-align:center;padding:9px 14px;border-radius:12px;background:rgba(10,12,22,.9);border:1px solid rgba(255,255,255,.14);color:#eef1ff;font:600 12.5px/1.35 system-ui,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);z-index:40;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease';
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
@@ -239,8 +234,11 @@ function init() {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; toastEl.style.transform = 'translateX(-50%) translateY(8px)'; }, ms);
   }
+  let ytApiLoaded = false, ytApiFailed = false;
+  const ytQueue = [];
   function loadYTApi(cb) {
     if (window.YT && window.YT.Player) return cb();
+    if (ytApiFailed) return cb();
     ytQueue.push(cb);
     if (ytApiLoaded) return;
     ytApiLoaded = true;
@@ -250,9 +248,9 @@ function init() {
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     s.onerror = () => {
-      ytFailed = true;
-      ytQueue.length = 0;
-      pcToast('YouTube could not load (offline?) — the RGB desktop stays on the monitor.');
+      ytApiFailed = true;
+      pcToast('YouTube could not load (offline?) — check your connection and press a TV button to retry.');
+      ytQueue.splice(0).forEach(f => { try { f(); } catch (e) {} });
     };
     document.head.appendChild(s);
   }
@@ -263,45 +261,183 @@ function init() {
     const m = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/);
     return m ? m[1] : '';
   }
-  function setMonitorVideo(src) {
-    const id = parseYT(src);
-    if (!id) { console.warn('[monitor] not a valid YouTube link:', src); return false; }
-    if (id === ytId && ytPlayer && ytReady && !ytFailed) { try { ytPlayer.playVideo(); } catch (e) {} return true; }
-    ytId = id; ytFailed = false; ytWrap.style.opacity = '0';
-    loadYTApi(() => {
-      if (ytFailed || !window.YT || !window.YT.Player) { ytFailed = true; return; }
-      try {
-        if (ytPlayer) {
-          ytReady = true; ytPlayer.loadVideoById(id); ytPlayer.mute(); ytMuted = true; ytPlayer.playVideo();
-          return;
-        }
-        ytPlayer = new YT.Player('yt-player', {
-          width: 640, height: 360, videoId: id,
-          playerVars: { autoplay: 1, mute: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: id, fs: 0, disablekb: 1, iv_load_policy: 3 },
-          events: {
-            onReady: (e) => {
-              ytReady = true;
-              try { e.target.mute(); e.target.playVideo(); } catch (er) {}
-              if (!ytNotified) { ytNotified = true; pcToast('Playing on the PC monitor — click the monitor to mute / unmute', 4200); }
-            },
-            onStateChange: (e) => {
-              if (!ytPlayer || !ytReady) return;
-              if (e.data === 0) { try { ytPlayer.seekTo(0); ytPlayer.playVideo(); } catch (er) {} }
-              else if (e.data === -1 || e.data === 5) { try { ytPlayer.playVideo(); } catch (er) {} }
-            },
-            onError: (e) => {
-              ytFailed = true; ytReady = false; ytWrap.style.opacity = '0';
-              console.warn('[monitor] YouTube video unavailable or embedding blocked:', id, 'code', e && e.data);
-              pcToast(location.protocol === 'file:'
-                ? 'YouTube blocks playback from local files — open the hosted site to play videos on the monitor.'
-                : 'YouTube video unavailable or embedding blocked — keeping the RGB desktop on.', 4600);
-            },
+  const DEFAULT_YT_ID = 'l4ukT5Ie-Go'; // GTA 6 Loading Screen (FULL) – First Look! on the PC monitor
+  // ----- TV channels (fixed to each TV screen) — override with ?tvgf=ID&tvff=ID&tvff2=ID -----
+  const TV_GF_ID = 'srSGDJOz4BM';   // ground-floor living room TV
+  const TV_FF_ID = '4Bsc2uI_LsM';   // upper master suite TV
+  const TV_FF2_ID = 'z5y8Clp_TdE';  // Bedroom 2 (PC room) TV
+
+  function createYtScreen({ key, hostId, defaultVideo, startMuted, onReadyHook }) {
+    const wrap = document.createElement('div');
+    wrap.id = 'screen-' + key;
+    wrap.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:360px;transform-origin:0 0;pointer-events:none;z-index:2;opacity:0;overflow:hidden;background:#000;will-change:transform;backface-visibility:hidden;';
+    const host = document.createElement('div');
+    host.id = hostId;
+    host.style.cssText = 'width:640px;height:360px;';
+    wrap.appendChild(host);
+    // On-screen notice rendered inside the same warped panel when YouTube refuses to play a video
+    // (e.g. error 150 — the owner disabled embedding). It stays glued to the physical screen.
+    const noticeEl = document.createElement('div');
+    noticeEl.style.cssText = 'position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px 46px;color:#f4f1ea;font-family:"Segoe UI",Inter,system-ui,sans-serif;overflow:hidden;background-color:#0a1322;background-position:center;background-size:cover;background-repeat:no-repeat;';
+    wrap.appendChild(noticeEl);
+    document.body.appendChild(wrap);
+    const tvAudio = startMuted === false; // TVs fade in from silence; the PC monitor is muted by default
+    const sc = {
+      key, wrap, hostId, noticeEl, player: null, ready: false, failed: false, errorCode: 0, videoId: '',
+      muted: !tvAudio, powered: false, visible: false,
+      wantVolume: tvAudio ? 0 : 60, curVolume: tvAudio ? 0 : -1, defaultVideo: defaultVideo || '', onReadyHook,
+      _createdId: '', _inst: 0, audioCur: 0,
+    };
+    sc.showNotice = (code) => {
+      const c = Number(code) || 0;
+      const blocked = c === 101 || c === 150;
+      const kicker = blocked ? 'YouTube · Embed blocked' : 'YouTube · Playback error';
+      const title = blocked ? 'Blocked by YouTube' : c === 100 ? 'Video unavailable' : c === -1 ? 'YouTube offline' : 'Video won’t play';
+      const sub = blocked
+        ? 'The owner disabled playback outside YouTube. Send a different link to play it here.'
+        : c === -1
+          ? 'Could not load the YouTube player. Check the connection and press the TV button to retry.'
+          : c === 100
+            ? 'This video is private or has been removed. Send a different link to play it here.'
+            : 'YouTube error ' + c + '. Press the TV button to retry or send a different link.';
+      noticeEl.style.backgroundImage = sc.videoId
+        ? 'linear-gradient(180deg, rgba(6,11,22,.72), rgba(6,11,22,.9)), url("https://i.ytimg.com/vi/' + sc.videoId + '/maxresdefault.jpg"), url("https://i.ytimg.com/vi/' + sc.videoId + '/mqdefault.jpg")'
+        : 'linear-gradient(180deg, rgba(10,19,34,.96), rgba(6,10,20,.98))';
+      noticeEl.innerHTML =
+        '<div style="font-size:20px;font-weight:700;line-height:1.1;letter-spacing:5px;color:#f0b35c;text-transform:uppercase;margin-bottom:2px;">' + kicker + '</div>' +
+        '<div style="font-size:46px;font-weight:800;line-height:1.06;text-shadow:0 2px 16px rgba(0,0,0,.7);">' + title + '</div>' +
+        '<div style="font-size:24px;font-weight:500;line-height:1.3;color:rgba(244,241,234,.88);max-width:540px;">' + sub + '</div>' +
+        (sc.videoId ? '<div style="font-size:18px;font-weight:600;line-height:1;letter-spacing:1.5px;color:rgba(244,241,234,.55);margin-top:4px;">youtu.be/' + sc.videoId + '</div>' : '');
+      noticeEl.style.display = 'flex';
+    };
+    sc.hideNotice = () => { noticeEl.style.display = 'none'; };
+    const spawnPlayer = () => {
+      sc._inst++;
+      const inst = sc._inst;
+      if (sc.player) { try { sc.player.destroy(); } catch (e) {} sc.player = null; }
+      const old = document.getElementById(hostId);
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = hostId;
+      el.style.cssText = 'width:640px;height:360px;';
+      wrap.insertBefore(el, noticeEl);
+      sc._createdId = sc.videoId;
+      sc.player = new YT.Player(hostId, {
+        width: 640, height: 360, videoId: sc.videoId,
+        playerVars: { autoplay: 1, mute: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: sc.videoId, fs: 0, disablekb: 1, iv_load_policy: 3 },
+        events: {
+          onReady: (e) => {
+            if (inst !== sc._inst) return;
+            sc.ready = true; sc.failed = false; sc.errorCode = 0;
+            sc.hideNotice();
+            try {
+              if (sc.videoId && sc.videoId !== sc._createdId) e.target.loadVideoById(sc.videoId);
+              if (sc.muted) e.target.mute();
+              e.target.setVolume(sc.wantVolume);
+              if (sc.powered) { if (!sc.muted) e.target.unMute(); e.target.playVideo(); }
+              else e.target.pauseVideo();
+            } catch (er) {}
+            if (sc.onReadyHook) sc.onReadyHook(e);
           },
-        });
-      } catch (e) { ytFailed = true; console.warn('[monitor] YouTube init failed', e); }
-    });
-    return true;
+          onStateChange: (e) => {
+            if (inst !== sc._inst || !sc.ready) return;
+            if (e.data === 0) { try { sc.player.seekTo(0); if (sc.powered) sc.player.playVideo(); } catch (er) {} }
+            else if (e.data === -1 || e.data === 5) { try { if (sc.powered) sc.player.playVideo(); } catch (er) {} }
+          },
+          onError: (e) => {
+            if (inst !== sc._inst) return;
+            const code = (e && e.data) || 0;
+            sc.failed = true; sc.ready = false; sc.errorCode = code;
+            sc.audioCur = 0; sc.curVolume = 0; sc.wantVolume = 0;
+            sc.showNotice(code);
+            console.warn('[screen:' + key + '] YouTube video unavailable or embedding blocked:', sc.videoId, 'code', code);
+            pcToast(location.protocol === 'file:'
+              ? 'YouTube blocks playback from local files — open the hosted site to play videos on the screens.'
+              : (code === 101 || code === 150)
+                ? 'YouTube won’t play this video in an embedded player (code ' + code + ') — the owner disabled embedding, so the screen shows a notice.'
+                : 'YouTube video unavailable (error ' + code + ') — the screen shows a notice.', 5200);
+          },
+        },
+      });
+    };
+    sc.setVideo = (src) => {
+      const id = parseYT(src);
+      if (!id) { console.warn('[screen:' + key + '] not a valid YouTube link:', src); return false; }
+      sc.videoId = id; sc.failed = false; sc.errorCode = 0;
+      sc.hideNotice();
+      if (sc.player && sc.ready) {
+        try {
+          sc.player.loadVideoById(id);
+          if (sc.muted) sc.player.mute(); else { sc.player.unMute(); sc.player.setVolume(sc.wantVolume); }
+          if (sc.powered) sc.player.playVideo(); else sc.player.pauseVideo();
+        } catch (e) {}
+        return true;
+      }
+      loadYTApi(() => {
+        if (ytApiFailed || !window.YT || !window.YT.Player) { sc.failed = true; sc.errorCode = -1; sc.showNotice(-1); return; }
+        try {
+          if (sc.player && sc.ready) {
+            sc.player.loadVideoById(sc.videoId);
+            if (sc.muted) sc.player.mute(); else { sc.player.unMute(); sc.player.setVolume(sc.wantVolume); }
+            if (sc.powered) sc.player.playVideo();
+            return;
+          }
+          spawnPlayer();
+        } catch (e) { sc.failed = true; sc.errorCode = -1; sc.showNotice(-1); console.warn('[screen:' + key + '] YouTube init failed', e); }
+      });
+      return true;
+    };
+    sc.setMuted = (m) => {
+      sc.muted = m;
+      try { if (sc.player && sc.ready) { if (m) sc.player.mute(); else sc.player.unMute(); } } catch (e) {}
+    };
+    sc.setVolume = (v) => {
+      const vol = Math.max(0, Math.min(100, Math.round(v)));
+      if (vol === sc.curVolume) return;
+      sc.curVolume = vol; sc.wantVolume = vol;
+      try { if (sc.player && sc.ready) sc.player.setVolume(vol); } catch (e) {}
+    };
+    sc.power = (on) => {
+      if (!on) {
+        sc.powered = false; sc.visible = false; wrap.style.opacity = '0';
+        try { if (sc.player && sc.ready) sc.player.pauseVideo(); } catch (e) {}
+        return true;
+      }
+      const vid = sc.videoId || sc.defaultVideo;
+      if (!vid) return false;
+      sc.powered = true;
+      // first power-on, retry after an error (e.g. embedding was enabled later), or a fresh link
+      if (!sc.videoId || sc.failed) {
+        const ok = sc.setVideo(sc.videoId || vid);
+        if (!ok) sc.powered = false;
+        return ok;
+      }
+      try { if (sc.player && sc.ready) sc.player.playVideo(); } catch (e) {}
+      return true;
+    };
+    return sc;
   }
+
+  // PC monitor — muted by default, click the monitor to mute / unmute (or paste a link)
+  let ytNotified = false;
+  const pcScreen = createYtScreen({
+    key: 'pc', hostId: 'yt-player', defaultVideo: DEFAULT_YT_ID, startMuted: true,
+    onReadyHook: () => {
+      if (!ytNotified) {
+        ytNotified = true;
+        pcToast('Playing on the PC monitor — click the monitor to mute / unmute', 4200);
+      }
+    },
+  });
+  function setMonitorVideo(src) {
+    const ok = pcScreen.setVideo(src);
+    if (ok) pcScreen.powered = true;
+    return ok;
+  }
+  // Ground-floor & upper-floor TVs — powered off until their buttons are pressed (spatial volume follows camera distance/facing/zone)
+  const gfScreen = createYtScreen({ key: 'gf', hostId: 'yt-tv-gf', defaultVideo: TV_GF_ID, startMuted: false });
+  const ffScreen = createYtScreen({ key: 'ff', hostId: 'yt-tv-ff', defaultVideo: TV_FF_ID, startMuted: false });
+  const ff2Screen = createYtScreen({ key: 'ff2', hostId: 'yt-tv-ff2', defaultVideo: TV_FF2_ID, startMuted: false });
   function homographyCSS(W, H, dst) {
     const A = [], b = [];
     const src = [[0, 0], [W, 0], [W, H], [0, H]];
@@ -329,25 +465,93 @@ function init() {
     return `matrix3d(${h11},${h21},0,${h31},${h12},${h22},0,${h32},0,0,1,0,${h13},${h23},0,1)`;
   }
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _center = new THREE.Vector3();
-  function updateYtOverlay() {
-    let show = false;
-    if (ytReady && !ytFailed && ytPlayer && window.YT) {
+  // The monitor sits on the Bedroom 2 north wall (wall A) facing +z, so only viewers inside Bedroom 2
+  // can actually see it — walls block the landing, bathroom and the rest of the upper floor.
+  function pcViewable(cp, pad = 0.25) {
+    const r = screens.pc;
+    if (!r) return false;
+    return cp.x > 0.08 && cp.x < 4.62 && cp.z > 2.98 && cp.z < 10.86 && cp.y > 3.08 && cp.y < 6.2 && cp.z - r.cz > pad;
+  }
+  function gfViewable(cp) {
+    return cp.y > 0.25 && cp.y < 2.98 && cp.x > 0.15 && cp.x < 7.6 && cp.z > 0.15 && cp.z < 10.75;
+  }
+  // Master TV on Wall B (east face x≈4.83, facing +x): the sleeping area west of the feature wall + north office
+  function ffViewable(cp) {
+    return cp.y > 3.08 && cp.y < 6.2 && cp.x > 4.9 && cp.x < 15.8 && cp.z > 1.2 && cp.z < 10.8;
+  }
+  // Bedroom 2 TV on the west wall (x≈0.198, facing +x)
+  function ff2Viewable(cp) {
+    return cp.y > 3.08 && cp.y < 6.2 && cp.x > 0.45 && cp.x < 4.60 && cp.z > 3.05 && cp.z < 10.8;
+  }
+
+  // Four world-space corners of a display (viewer's TL, TR, BR, BL). The 0.6% inset keeps the
+  // iframe inside the physical bezel instead of bleeding over its edge.
+  function screenQuad(r) {
+    const right = r.right || [1, 0, 0], up = r.up || [0, 1, 0];
+    const hw = r.w * 0.497, hh = r.h * 0.497;
+    const q = [];
+    for (const [sx, sy] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
+      q.push([
+        r.cx + right[0] * sx * hw + up[0] * sy * hh,
+        r.cy + right[1] * sx * hw + up[1] * sy * hh,
+        r.cz + right[2] * sx * hw + up[2] * sy * hh,
+      ]);
+    }
+    return q;
+  }
+  // slab test: does the segment camera->screen point pass through an occluder box?
+  function rayHitsBox(ox, oy, oz, dx, dy, dz, b) {
+    let tmin = 0, tmax = 1;
+    for (let i = 0; i < 3; i++) {
+      const o = i === 0 ? ox : i === 1 ? oy : oz;
+      const d = i === 0 ? dx : i === 1 ? dy : dz;
+      const mn = b.min[i], mx = b.max[i];
+      if (Math.abs(d) < 1e-8) { if (o < mn || o > mx) return false; continue; }
+      let t1 = (mn - o) / d, t2 = (mx - o) / d;
+      if (t1 > t2) { const tt = t1; t1 = t2; t2 = tt; }
+      if (t1 > tmin) tmin = t1;
+      if (t2 < tmax) tmax = t2;
+      if (tmin > tmax) return false;
+    }
+    return tmin > 0.012 && tmin < 0.995;
+  }
+  // If furniture blocks any part of the display, hide the DOM overlay: otherwise the video would
+  // paint over the chair / bed / wall instead of looking like it is on the screen.
+  function screenOccluded(r, cp) {
+    const occ = r.occluders;
+    if (!occ || !occ.length) return false;
+    const right = r.right || [1, 0, 0], up = r.up || [0, 1, 0];
+    const hw = r.w * 0.46, hh = r.h * 0.46;
+    for (let ix = -1; ix <= 1; ix++) {
+      for (let iy = -1; iy <= 1; iy++) {
+        const sx = ix * 0.92, sy = iy * 0.92;
+        const px = r.cx + right[0] * sx * hw + up[0] * sy * hh;
+        const py = r.cy + right[1] * sx * hw + up[1] * sy * hh;
+        const pz = r.cz + right[2] * sx * hw + up[2] * sy * hh;
+        const dx = px - cp.x, dy = py - cp.y, dz = pz - cp.z;
+        for (const b of occ) {
+          if (rayHitsBox(cp.x, cp.y, cp.z, dx, dy, dz, b)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function updateScreenOverlay(sc, r, viewable) {
+    let show = false, why = '';
+    if (r && sc.powered && (sc.ready || sc.failed)) {
       camera.updateMatrixWorld();
       camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
       const cp = camera.position;
-      const inRoom = cp.x > 0.1 && cp.x < 7.9 && cp.z > 0.1 && cp.z < 6.22 && cp.y > 3.08 && cp.y < 6.2;
-      const nearSouth = cp.y > 3.3 && cp.z > 6.24;
-      if ((inRoom || nearSouth) && cp.z - pcInfo.screenRect.cz > 0.25) {
-        const r = pcInfo.screenRect;
+      if (viewable(cp)) {
         _center.set(r.cx, r.cy, r.cz);
-        if (cp.distanceTo(_center) > 0.45) {
+        if (cp.distanceTo(_center) > 0.45 && !screenOccluded(r, cp)) {
+          const quad = screenQuad(r);
           const d = [];
           let ok = true, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-          for (const [sx, sy] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
-            _v.set(r.cx + sx * r.w / 2, r.cy + sy * r.h / 2, r.cz + 0.002);
-            _w.copy(_v).applyMatrix4(camera.matrixWorldInverse);
-            if (_w.z > -0.08) { ok = false; break; }
-            _v.project(camera);
+          for (const P of quad) {
+            _w.set(P[0], P[1], P[2]).applyMatrix4(camera.matrixWorldInverse);
+            if (_w.z > -0.08) { ok = false; why = 'behind'; break; }
+            _v.set(P[0], P[1], P[2]).project(camera);
             const X = (_v.x * 0.5 + 0.5) * window.innerWidth, Y = (-_v.y * 0.5 + 0.5) * window.innerHeight;
             d.push({ x: X, y: Y });
             minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y);
@@ -355,15 +559,86 @@ function init() {
           if (ok && maxX > 0 && minX < window.innerWidth && maxY > 0 && minY < window.innerHeight) {
             const cross = (a, b, c) => (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
             if (cross(d[0], d[1], d[2]) > 1 && (maxX - minX) * (maxY - minY) > 250) {
-              ytWrap.style.transform = homographyCSS(640, 360, d);
-              show = true;
-            }
-          }
-        }
+              sc.wrap.style.transform = homographyCSS(640, 360, d);
+              show = true; why = 'ok';
+            } else why = 'cross/area';
+          } else if (ok) why = 'offscreen';
+        } else why = 'near/occluded';
+      } else why = 'viewregion';
+    } else why = 'gate:' + [!!r, sc.powered, sc.ready, sc.failed, !!window.YT].join(',');
+    if (show !== sc.visible) { sc.visible = show; sc.wrap.style.opacity = show ? '1' : '0'; }
+  }
+
+  // ---- TV power buttons + pseudo-3D sound: distance falloff, facing direction, floor/wall zone muffling, smooth ramping ----
+  function wireTvButton(btn, sc, label) {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      if (sc.powered) {
+        sc.power(false);
+        sc.audioCur = 0;
+        btn.classList.remove('on');
+        pcToast(label + ' TV off', 1400);
+        return;
+      }
+      const ok = sc.power(true);
+      if (!ok) {
+        pcToast(label + ' TV is ready — its video link has not been added yet.', 4200);
+        return;
+      }
+      sc.audioCur = 0;
+      btn.classList.add('on');
+      pcToast(label + ' TV on — sound is spatial: walk closer or turn toward the screen to hear it', 2800);
+    });
+  }
+  wireTvButton($('#btn-tv-gf'), gfScreen, 'Living room');
+  wireTvButton($('#btn-tv-ff'), ffScreen, 'Master suite');
+  wireTvButton($('#btn-tv-ff2'), ff2Screen, 'Bedroom 2');
+  const _tvFwd = new THREE.Vector3();
+  function tvTargetVolume(sc, r, cp) {
+    const dx = r.cx - cp.x, dy = r.cy - cp.y, dz = r.cz - cp.z;
+    const d = Math.hypot(dx, dy, dz) || 0.001;
+    // inverse-square distance falloff
+    let gain = 62 / (1 + (d / 2.4) * (d / 2.4));
+    // facing: louder when the viewer looks toward the screen, quieter when facing away
+    camera.getWorldDirection(_tvFwd);
+    const face = (dx * _tvFwd.x + dy * _tvFwd.y + dz * _tvFwd.z) / d; // -1..1
+    gain *= 0.36 + 0.64 * Math.max(0, face * 0.5 + 0.5);
+    // room / floor acoustic zones: slabs muffle sound across floors, walls muffle & redirect around corners
+    if (sc === gfScreen) {
+      if (cp.y > 3.0) gain *= 0.15;                       // upstairs: the floor slab muffles it
+      else if (cp.x > 7.95 && cp.z > 1.2) gain *= 0.42;   // kitchen / GF master behind walls
+    } else if (sc === ffScreen) {
+      if (cp.y < 3.0) gain *= 0.12;                       // ground floor
+      else if (cp.x > 7.96) gain *= 0.22;                 // east wing behind the feature wall
+      else if (cp.x < 4.64) gain *= 0.25;                 // around Wall B in Bedroom 2
+      else if (cp.z < 1.5) gain *= 0.62;                  // north office corner
+    } else if (sc === ff2Screen) {
+      if (cp.y < 3.0) gain *= 0.12;                       // ground floor
+      else if (cp.x > 4.70) gain *= 0.16;                 // east of Wall B (landing / master suite)
+      else if (cp.z < 2.98) gain *= 0.35;                 // shared landing north of Wall A
+    }
+    if (gain < 0.6) gain = 0;
+    return Math.min(100, gain);
+  }
+  let audioTimer = 0;
+  function updateTvAudio(dt) {
+    audioTimer += dt;
+    const tick = audioTimer >= 0.16;
+    if (tick) audioTimer = 0;
+    const cp = camera.position;
+    for (const [sc, r] of [[gfScreen, screens.gfTv], [ffScreen, screens.ffTv], [ff2Screen, screens.ff2Tv]]) {
+      if (!sc.ready) continue;
+      const target = (sc.powered && !sc.failed && r) ? tvTargetVolume(sc, r, cp) : 0;
+      if (tick) {
+        // exponential approach so volume glides when walking between rooms instead of stepping
+        const k = target > sc.audioCur ? 0.42 : 0.3;
+        sc.audioCur += (target - sc.audioCur) * k;
+        if (Math.abs(target - sc.audioCur) < 0.4) sc.audioCur = target;
+        sc.setVolume(sc.audioCur);
       }
     }
-    if (show !== ytVisible) { ytVisible = show; ytWrap.style.opacity = show ? '1' : '0'; }
   }
+
   // click the PC monitor: toggle YouTube sound, or paste a link when no video is loaded
   const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2();
   let downPt = null;
@@ -373,8 +648,8 @@ function init() {
     const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
     downPt = null;
     if (moved > 6) return;
-    const r = pcInfo.screenRect;
-    if (camera.position.z < r.cz + 0.1 || camera.position.y < 3.0) return;
+    const r = screens.pc;
+    if (!r || !pcViewable(camera.position, 0.1)) return;
     _ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     _ray.setFromCamera(_ndc, camera);
     const d = _ray.ray.direction, o = _ray.ray.origin;
@@ -383,10 +658,10 @@ function init() {
     if (t <= 0) return;
     const hx = o.x + d.x * t, hy = o.y + d.y * t;
     if (Math.abs(hx - r.cx) > r.w / 2 || Math.abs(hy - r.cy) > r.h / 2) return;
-    if (ytReady && ytPlayer && !ytFailed) {
+    if (pcScreen.ready && pcScreen.player && !pcScreen.failed) {
       try {
-        if (ytMuted) { ytPlayer.unMute(); ytMuted = false; pcToast('PC monitor sound on', 1300); }
-        else { ytPlayer.mute(); ytMuted = true; pcToast('PC monitor muted', 1300); }
+        pcScreen.setMuted(!pcScreen.muted);
+        pcToast(pcScreen.muted ? 'PC monitor muted' : 'PC monitor sound on', 1300);
       } catch (err) {}
     } else {
       const link = window.prompt('Paste a YouTube link to play on the PC monitor:', '');
@@ -405,6 +680,10 @@ function init() {
     } else if (location.protocol !== 'file:') {
       setMonitorVideo(DEFAULT_YT_ID);
     }
+    const qGf = qParams.get('tvgf'), qFf = qParams.get('tvff'), qFf2 = qParams.get('tvff2');
+    if (qGf) gfScreen.defaultVideo = qGf;
+    if (qFf) ffScreen.defaultVideo = qFf;
+    if (qFf2) ff2Screen.defaultVideo = qFf2;
   }
 
   /* ---------- UI ---------- */
@@ -471,7 +750,7 @@ function init() {
   window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 
   // keyboard shortcuts: 1..0 jump between the 10 main views
-  const keyMap = ['overview', 'firstfloor', 'balcony', 'living', 'dining', 'kitchen', 'master', 'bed2', 'bath1', 'bath2'];
+  const keyMap = ['overview', 'firstfloor', 'uppermaster', 'upperlounge', 'upperhall', 'upperbath', 'balcony', 'living', 'lounge', 'dining'];
   window.addEventListener('keydown', (e) => {
     const i = '1234567890'.indexOf(e.key);
     if (i >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey) goTo(keyMap[i]);
@@ -479,8 +758,12 @@ function init() {
     if (e.key === 'n' || e.key === 'N') setEvening(!evening);
   });
 
-  // expose for debugging
-  window.__house = { scene, camera, renderer, controls, house, street, pc: pcInfo, goTo, setEvening, setMonitorVideo, roofGroup, lamps, mergeStats, VIEWS };
+  // exposed for debugging / inspection
+  window.__house = {
+    scene, camera, renderer, controls, house, street, pc: pcInfo, screens,
+    tv: { gf: gfScreen, ff: ffScreen, ff2: ff2Screen }, pcScreen, goTo, setEvening,
+    setMonitorVideo, roofGroup, lamps, mergeStats, VIEWS,
+  };
 
   /* ---------- render loop ---------- */
   const clock = new THREE.Clock();
@@ -502,7 +785,11 @@ function init() {
     if (cullTimer > 0.3) cullLamps(true);
     controls.update();
     if (pcInfo && pcInfo.drawScreen) pcInfo.drawScreen(elapsed);
-    updateYtOverlay();
+    updateScreenOverlay(pcScreen, screens.pc, (cp) => pcViewable(cp, 0.25));
+    updateScreenOverlay(gfScreen, screens.gfTv, gfViewable);
+    updateScreenOverlay(ffScreen, screens.ffTv, ffViewable);
+    updateScreenOverlay(ff2Screen, screens.ff2Tv, ff2Viewable);
+    updateTvAudio(dt);
 
     // gentle adaptive resolution: only steps down after sustained slow frames (mobile / weak GPUs)
     if (!isSoftwareGL) {

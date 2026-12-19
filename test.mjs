@@ -34,7 +34,7 @@ if (evening) await page.evaluate(() => window.__house.setEvening(true));
 if (roof) await page.evaluate(() => { window.__house.roofGroup.visible = true; });
 
 await new Promise(r => setTimeout(r, 4000));
-const list = views.length ? views : ['overview', 'living', 'dining', 'kitchen', 'master', 'bed2', 'bath1', 'bath2', 'top', 'front'];
+const list = views.length ? views : ['overview', 'firstfloor', 'uppermaster', 'upperlounge', 'upperhall', 'upperbath', 'balcony', 'living', 'lounge', 'dining', 'kitchen', 'master', 'bath1', 'top', 'front', 'street'];
 for (const v of list) {
   await page.evaluate((name) => window.__house.goTo(name, true), v);
   await new Promise(r => setTimeout(r, 3000));
